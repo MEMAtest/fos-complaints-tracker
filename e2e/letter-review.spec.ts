@@ -54,7 +54,7 @@ test('letter review workflow supports submit, reject, diff, and approve', async 
     await page.goto(`/complaints/${complaintId}`);
     await page.getByRole('button', { name: /letters & responses/i }).click();
     await expect(page.getByTestId('letter-current-status')).toContainText('rejected_for_rework', { timeout: 15_000 });
-    await expect(page.getByText('Need clearer evidence references before signoff.')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('paragraph').filter({ hasText: 'Need clearer evidence references before signoff.' }).first()).toBeVisible({ timeout: 15_000 });
 
     await signOut(page);
     await signIn(page, 'operator@local.test', 'OperatorPass123!');
@@ -80,7 +80,7 @@ test('letter review workflow supports submit, reject, diff, and approve', async 
     await page.reload();
     await page.getByRole('button', { name: /letters & responses/i }).click();
     await expect(page.getByTestId('letter-current-status')).toContainText('approved', { timeout: 15_000 });
-    await expect(page.getByText('Review complete, ready to issue.')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('paragraph').filter({ hasText: 'Review complete, ready to issue.' }).first()).toBeVisible({ timeout: 15_000 });
   } finally {
     await signOut(page).catch(() => undefined);
     await signIn(page, 'manager@local.test', 'ManagerPass123!').catch(() => undefined);
