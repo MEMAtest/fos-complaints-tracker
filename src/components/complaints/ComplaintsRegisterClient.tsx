@@ -29,7 +29,10 @@ const DEFAULT_FILTERS: ComplaintFilters = {
 };
 
 export function ComplaintsRegisterClient() {
-  const [filters, setFilters] = useState<ComplaintFilters>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<ComplaintFilters>(() => {
+    const state = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('slaState') : null;
+    return state === 'overdue' || state === 'due_soon' ? { ...DEFAULT_FILTERS, slaState: state } : DEFAULT_FILTERS;
+  });
   const [data, setData] = useState<ComplaintListResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -125,21 +128,33 @@ export function ComplaintsRegisterClient() {
           {canExport ? <Link data-testid="complaints-export" href={exportHref} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:border-slate-300">
             <Download className="h-4 w-4" /> Export CSV
           </Link> : null}
-          {canEdit ? <Button className="gap-2" onClick={() => { setEditing(null); setDialogOpen(true); }}>
+          {canEdit ? <Button className="gap-2 bg-teal-800 hover:bg-teal-900" onClick={() => { setEditing(null); setDialogOpen(true); }}>
             <Plus className="h-4 w-4" /> Add complaint
           </Button> : null}
         </div>
       </section>
 
-      <section aria-label="Complaint queue summary" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+      <section aria-label="Complaint queue summary" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <MetricCard label="Overdue" value={data ? formatNumber(data.stats.overdueComplaints) : '—'} helper="Filter overdue complaints" tone="overdue" pressed={filters.slaState === 'overdue'} onClick={() => setFilters((current) => ({ ...current, slaState: current.slaState === 'overdue' ? 'all' : 'overdue', page: 1 }))} />
         <MetricCard label="Due within 7 days" value={data ? formatNumber(data.stats.dueSoonComplaints) : '—'} helper="Filter upcoming deadlines" tone="due" pressed={filters.slaState === 'due_soon'} onClick={() => setFilters((current) => ({ ...current, slaState: current.slaState === 'due_soon' ? 'all' : 'due_soon', page: 1 }))} />
-        <MetricCard label="Total complaints" value={formatNumber(data?.stats.totalComplaints || 0)} helper="Operational complaints records in workspace." />
-        <MetricCard label="Open complaints" value={formatNumber(data?.stats.openComplaints || 0)} helper="Still in active workflow." />
-        <MetricCard label="FOS referred" value={formatNumber(data?.stats.referredToFos || 0)} helper="Marked as escalated to FOS." />
-        <MetricCard label="Urgent" value={formatNumber(data?.stats.urgentComplaints || 0)} helper="Priority tagged urgent." />
-        <MetricCard label="Open actions" value={formatNumber(data?.stats.openActions || 0)} helper="Management and SLA actions still open." />
+        <MetricCard label="Total complaints" value={data ? formatNumber(data.stats.totalComplaints) : '—'} helper="Operational complaints records in workspace." />
+        <MetricCard label="Open complaints" value={data ? formatNumber(data.stats.openComplaints) : '—'} helper="Still in active workflow." />
       </section>
+
+      {data && (
+        <dl className="flex flex-wrap gap-x-5 gap-y-1 px-1 text-sm text-slate-700">
+          {[
+            ['Urgent', data.stats.urgentComplaints],
+            ['FOS referred', data.stats.referredToFos],
+            ['Open actions', data.stats.openActions],
+          ].map(([label, value]) => (
+            <div key={label} className="flex items-center gap-1.5">
+              <dt>{label}</dt>
+              <dd className="font-semibold tabular-nums text-slate-950">{formatNumber(Number(value))}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 md:grid-cols-6 xl:grid-cols-8">
@@ -147,6 +162,7 @@ export function ComplaintsRegisterClient() {
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               data-testid="complaints-query"
+              aria-label="Search complaints"
               value={filters.query}
               onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value, page: 1 }))}
               placeholder="Search complaint, notes, letters, evidence, owner"

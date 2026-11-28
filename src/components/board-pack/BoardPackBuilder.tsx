@@ -173,28 +173,28 @@ export function BoardPackBuilder() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-5 px-4 py-5 md:px-8">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-4 py-5 md:px-8">
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Board Pack Builder</h1>
-          <p className="mt-1 text-sm text-slate-600">Generate executive-ready complaints reporting in PDF or PPTX with reusable templates, saved definitions, and operational appendix detail.</p>
+          <p className="mt-1 text-sm text-slate-600">Choose a reporting period, preview the figures and export a PDF or PowerPoint.</p>
         </div>
         {canGenerate ? <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="gap-2" onClick={() => void download('pdf')} disabled={downloading !== null}>
             {downloading === 'pdf' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} PDF pack
           </Button>
-          <Button className="gap-2" onClick={() => void download('pptx')} disabled={downloading !== null}>
+          <Button className="gap-2 bg-teal-800 hover:bg-teal-900" onClick={() => void download('pptx')} disabled={downloading !== null}>
             {downloading === 'pptx' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Presentation className="h-4 w-4" />} PPTX deck
           </Button>
         </div> : null}
       </section>
 
-      <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
-          <CardHeader><CardTitle className="text-base">Board pack scope</CardTitle></CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
-            <label className="space-y-1 md:col-span-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Template</span>
+          <CardHeader className="p-4"><CardTitle className="text-base">Board pack scope</CardTitle></CardHeader>
+          <CardContent className="grid min-w-0 gap-3 p-4 pt-0 sm:grid-cols-2">
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Template</span>
               <select data-testid="board-pack-template" value={form.templateKey || 'board'} onChange={(event) => applyTemplate(event.target.value as BoardPackTemplateKey)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                 {(preview?.templates || []).map((template) => (
                   <option key={template.key} value={template.key}>{template.label}</option>
@@ -202,69 +202,74 @@ export function BoardPackBuilder() {
               </select>
               <p className="text-xs text-slate-500">{(preview?.templates || []).find((template) => template.key === form.templateKey)?.description}</p>
             </label>
-            <Field label="Title" value={form.title} onChange={(value) => setForm((current) => ({ ...current, title: value }))} />
+            <Field label="Title" wide value={form.title} onChange={(value) => setForm((current) => ({ ...current, title: value }))} />
             <Field label="Date from" type="date" value={form.dateFrom} onChange={(value) => setForm((current) => ({ ...current, dateFrom: value }))} />
             <Field label="Date to" type="date" value={form.dateTo} onChange={(value) => setForm((current) => ({ ...current, dateTo: value }))} />
             <ScopeSelect label="Firms" values={form.firms} options={preview?.scopeOptions.firms || []} onChange={(firms) => setForm((current) => ({ ...current, firms }))} />
             <ScopeSelect label="Products" values={form.products} options={preview?.scopeOptions.products || []} onChange={(products) => setForm((current) => ({ ...current, products }))} />
             <ScopeSelect label="Outcomes" values={form.outcomes} options={preview?.scopeOptions.outcomes || ['upheld', 'not_upheld', 'partially_upheld', 'settled', 'not_settled', 'unknown']} onChange={(outcomes) => setForm((current) => ({ ...current, outcomes }))} />
-            {canGenerate ? <label className="space-y-1 md:col-span-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Definition name</span>
+            {canGenerate ? <label className="space-y-1 sm:col-span-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Definition name</span>
               <div className="flex gap-2">
-                <input data-testid="board-pack-definition-name" value={definitionName} onChange={(event) => setDefinitionName(event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                <input data-testid="board-pack-definition-name" value={definitionName} onChange={(event) => setDefinitionName(event.target.value)} className="min-w-0 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
                 <Button data-testid="board-pack-save-definition" type="button" variant="outline" className="gap-2" onClick={() => void saveDefinition()} disabled={savingDefinition || !definitionName.trim()}>
                   {savingDefinition ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Save
                 </Button>
               </div>
             </label> : null}
-            <label className="space-y-1 md:col-span-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Executive summary note</span>
-              <textarea rows={4} value={form.executiveSummaryNote || ''} onChange={(event) => setForm((current) => ({ ...current, executiveSummaryNote: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-            </label>
-            <label className="space-y-1 md:col-span-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Board focus note</span>
-              <textarea rows={3} value={form.boardFocusNote || ''} onChange={(event) => setForm((current) => ({ ...current, boardFocusNote: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-            </label>
-            <label className="space-y-1 md:col-span-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Action summary note</span>
-              <textarea rows={3} value={form.actionSummaryNote || ''} onChange={(event) => setForm((current) => ({ ...current, actionSummaryNote: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-            </label>
-            <Toggle label="Include operational complaints section" checked={form.includeOperationalComplaints} onChange={(checked) => setForm((current) => ({ ...current, includeOperationalComplaints: checked }))} />
-            <Toggle label="Include comparison section" checked={form.includeComparison} onChange={(checked) => setForm((current) => ({ ...current, includeComparison: checked }))} />
-            <Toggle label="Include root-cause deep dive" checked={form.includeRootCauseDeepDive} onChange={(checked) => setForm((current) => ({ ...current, includeRootCauseDeepDive: checked }))} />
-            <Toggle label="Include appendix" checked={form.includeAppendix} onChange={(checked) => setForm((current) => ({ ...current, includeAppendix: checked }))} />
+            <details className="rounded-xl border border-slate-200 sm:col-span-2">
+              <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold text-slate-800">
+                Sections and report notes
+              </summary>
+              <div className="grid gap-3 border-t border-slate-100 p-3 sm:grid-cols-2">
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Executive summary note</span>
+                  <textarea rows={2} value={form.executiveSummaryNote || ''} onChange={(event) => setForm((current) => ({ ...current, executiveSummaryNote: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Board focus note</span>
+                  <textarea rows={2} value={form.boardFocusNote || ''} onChange={(event) => setForm((current) => ({ ...current, boardFocusNote: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1 sm:col-span-2">
+                  <span className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Action summary note</span>
+                  <textarea rows={2} value={form.actionSummaryNote || ''} onChange={(event) => setForm((current) => ({ ...current, actionSummaryNote: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <Toggle label="Include operational complaints section" checked={form.includeOperationalComplaints} onChange={(checked) => setForm((current) => ({ ...current, includeOperationalComplaints: checked }))} />
+                <Toggle label="Include comparison section" checked={form.includeComparison} onChange={(checked) => setForm((current) => ({ ...current, includeComparison: checked }))} />
+                <Toggle label="Include root-cause deep dive" checked={form.includeRootCauseDeepDive} onChange={(checked) => setForm((current) => ({ ...current, includeRootCauseDeepDive: checked }))} />
+                <Toggle label="Include appendix" checked={form.includeAppendix} onChange={(checked) => setForm((current) => ({ ...current, includeAppendix: checked }))} />
+              </div>
+            </details>
           </CardContent>
         </Card>
 
-        <div className="space-y-5">
-          <ComplaintWorkspaceSettingsPanel />
-
+        <div className="min-w-0 space-y-4">
           <Card>
-            <CardHeader><CardTitle className="text-base">Preview</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
+            <CardHeader className="p-4"><CardTitle className="text-base">Preview</CardTitle></CardHeader>
+            <CardContent className="space-y-3 p-4 pt-0" aria-busy={loadingPreview}>
               {loadingPreview ? (
-                <div className="flex items-center justify-center py-14 text-slate-500"><Loader2 className="h-6 w-6 animate-spin" /></div>
+                <div className="flex items-center justify-center gap-2 py-5 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin" /> Updating preview</div>
               ) : preview ? (
                 <>
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
                     <p className="font-semibold text-slate-900">{preview.branding.organizationName}</p>
                     <p className="mt-1">{preview.branding.subtitle || 'Board-ready complaints and ombudsman intelligence pack'}</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2">
                     <SummaryCard label="FOS cases" value={formatNumber(preview.metrics.totalCases)} />
                     <SummaryCard label="Upheld rate" value={`${preview.metrics.upheldRate.toFixed(1)}%`} />
                     <SummaryCard label="Open complaints" value={formatNumber(preview.metrics.complaintsOpen)} />
-                    <SummaryCard label="Overdue complaints" value={formatNumber(preview.metrics.overdueComplaints)} />
+                    <SummaryCard label="Overdue complaints" alert value={formatNumber(preview.metrics.overdueComplaints)} />
                     <SummaryCard label="Open actions" value={formatNumber(preview.metrics.openActions)} />
-                    <SummaryCard label="Overdue actions" value={formatNumber(preview.metrics.overdueActions)} />
+                    <SummaryCard label="Overdue actions" alert value={formatNumber(preview.metrics.overdueActions)} />
                     <SummaryCard label="Appendix letters" value={formatNumber(preview.metrics.appendixLetters)} />
                     <SummaryCard label="Appendix evidence" value={formatNumber(preview.metrics.appendixEvidence)} />
                     <SummaryCard label="Appendix actions" value={formatNumber(preview.metrics.appendixActions)} />
                     <SummaryCard label="FOS referred" value={formatNumber(preview.metrics.fosReferredCount)} />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Included sections</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Included sections</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {preview.sections.map((section) => (
                         <span key={section.key} className={`rounded-full px-3 py-1 text-xs font-semibold ${section.status === 'included' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
@@ -279,13 +284,13 @@ export function BoardPackBuilder() {
           </Card>
 
           <Card>
-            <CardHeader><CardTitle className="text-base">Saved definitions</CardTitle></CardHeader>
-            <CardContent className="space-y-3" data-testid="board-pack-definitions">
+            <CardHeader className="p-4"><CardTitle className="text-base">Saved definitions</CardTitle></CardHeader>
+            <CardContent className="space-y-3 p-4 pt-0" data-testid="board-pack-definitions">
               {(preview?.savedDefinitions || []).length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">No saved board-pack definitions yet.</p>
+                <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">No saved board-pack definitions yet.</p>
               ) : (
                 preview?.savedDefinitions.map((definition) => (
-                  <div key={definition.id} data-testid="board-pack-definition-card" className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
+                  <div key={definition.id} data-testid="board-pack-definition-card" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
                     <div>
                       <p className="font-semibold text-slate-900">{definition.name}</p>
                       <p className="text-xs text-slate-500">{definition.templateKey ? definition.templateKey.replace(/_/g, ' ') : 'custom'} · updated {formatDateTime(definition.updatedAt)}</p>
@@ -306,13 +311,13 @@ export function BoardPackBuilder() {
           </Card>
 
           <Card>
-            <CardHeader><CardTitle className="text-base">Recent generated packs</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
+            <CardHeader className="p-4"><CardTitle className="text-base">Recent generated packs</CardTitle></CardHeader>
+            <CardContent className="space-y-3 p-4 pt-0">
               {(preview?.recentRuns || []).length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">No board packs have been generated yet.</p>
+                <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">No board packs have been generated yet.</p>
               ) : (
                 preview?.recentRuns.map((run) => (
-                  <div key={run.id} className="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-sm">
+                  <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
                     <div>
                       <p className="font-semibold text-slate-900">{run.title}</p>
                       <p className="text-xs text-slate-500">{formatDateTime(run.createdAt)}</p>
@@ -329,40 +334,42 @@ export function BoardPackBuilder() {
         </div>
       </div>
 
+      <ComplaintWorkspaceSettingsPanel />
+
       {message ? (
-        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">{message}</div>
+        <div role="status" className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">{message}</div>
       ) : null}
     </div>
   );
 }
 
-function Field({ label, value, onChange, type = 'text' }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
+function Field({ label, value, onChange, type = 'text', wide = false }: { label: string; value: string; onChange: (value: string) => void; type?: string; wide?: boolean }) {
   return (
-    <label className="space-y-1 md:col-span-2">
-      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</span>
-      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+    <label className={wide ? "space-y-1 sm:col-span-2" : "min-w-0 space-y-1"}>
+      <span className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">{label}</span>
+      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="min-w-0 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
     </label>
   );
 }
 
 function ScopeSelect({ label, values, options, onChange }: { label: string; values: string[]; options: string[]; onChange: (values: string[]) => void }) {
+  const choices = Array.from(new Set([...options, ...values]));
   return (
-    <label className="space-y-1 md:col-span-2">
-      <span className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-        {label}
-        <button type="button" className="normal-case tracking-normal text-blue-600" onClick={() => onChange([])}>Clear</button>
-      </span>
-      <select
-        multiple
-        value={values}
-        onChange={(event) => onChange(Array.from(event.currentTarget.selectedOptions, (option) => option.value))}
-        className="min-h-28 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-        aria-label={`${label} scope`}
-      >
-        {options.map((option) => <option key={option} value={option}>{option.replace(/_/g, ' ')}</option>)}
-      </select>
-      <span className="block text-xs text-slate-500">{values.length === 0 ? `All ${label.toLowerCase()}` : `${values.length} selected`} · hold Ctrl/Cmd to choose more than one.</span>
-    </label>
+    <details className="rounded-xl border border-slate-200 sm:col-span-2">
+      <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold text-slate-800">
+        {label} <span className="ml-1 text-xs font-normal text-slate-600">{values.length ? `${values.length} selected` : 'All'}</span>
+      </summary>
+      <div role="group" aria-label={`${label} scope`} className="max-h-40 space-y-2 overflow-auto border-t border-slate-100 p-3 text-sm">
+        {values.length > 0 && <button type="button" className="font-semibold text-teal-800 hover:underline" onClick={() => onChange([])}>Clear {label.toLowerCase()}</button>}
+        {choices.map((option) => (
+          <label key={option} className="flex items-start gap-2">
+            <input className="mt-1 accent-teal-800" type="checkbox" checked={values.includes(option)} onChange={(event) => onChange(event.target.checked ? [...values, option] : values.filter((value) => value !== option))} />
+            <span className="break-words">{option.replace(/_/g, ' ')}</span>
+          </label>
+        ))}
+        {choices.length === 0 && <p className="text-slate-600">No options available.</p>}
+      </div>
+    </details>
   );
 }
 
@@ -375,11 +382,11 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-function SummaryCard({ label, value }: { label: string; value: string }) {
+function SummaryCard({ label, value, alert = false }: { label: string; value: string; alert?: boolean }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
+    <div className={`rounded-xl border px-3 py-2 ${alert && value !== '0' ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-slate-200 bg-slate-50 text-slate-900'}`}>
+      <p className="text-xs font-medium">{label}</p>
+      <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
     </div>
   );
 }

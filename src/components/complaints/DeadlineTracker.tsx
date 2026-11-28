@@ -22,23 +22,24 @@ export function DeadlineTracker({
 }) {
   const now = new Date();
   const received = new Date(receivedDate);
-  const dayCount = Math.max(0, Math.floor((now.getTime() - received.getTime()) / (1000 * 60 * 60 * 24)));
+  const dayCount = slaSummary?.daysElapsed ?? Math.max(0, Math.floor((now.getTime() - received.getTime()) / (1000 * 60 * 60 * 24)));
   const progress = Math.min(100, Math.round((dayCount / 56) * 100));
-  const overdue = Boolean(eightWeekDueDate && new Date(eightWeekDueDate) < now && !resolvedDate && !finalResponseDate);
-  const atRisk = !overdue && dayCount >= 42;
+  const closed = slaSummary?.state === 'closed' || Boolean(resolvedDate || finalResponseDate);
+  const overdue = slaSummary?.overdue ?? Boolean(eightWeekDueDate && new Date(eightWeekDueDate) < now && !closed);
+  const atRisk = slaSummary?.atRisk ?? (!closed && !overdue && dayCount >= 49);
   const statusTone = overdue ? 'bg-rose-500' : atRisk ? 'bg-amber-500' : 'bg-emerald-500';
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="p-4">
         <CardTitle className="text-base">Deadline Tracker</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 p-4 pt-0">
         <div>
           <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
             <span>{dayCount} days elapsed</span>
             <span className={cn('font-semibold', overdue ? 'text-rose-600' : atRisk ? 'text-amber-600' : 'text-emerald-600')}>
-              {resolvedDate || finalResponseDate ? 'Closed out' : overdue ? 'Overdue' : atRisk ? 'Approaching deadline' : 'On track'}
+              {closed ? 'Closed out' : overdue ? 'Overdue' : atRisk ? 'Approaching deadline' : 'On track'}
             </span>
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-slate-100">
@@ -52,8 +53,8 @@ export function DeadlineTracker({
         </div>
 
         <DeadlineRow label="Received" value={formatDate(receivedDate)} done />
-        <DeadlineRow label="4-week due" value={fourWeekDueDate ? formatDate(fourWeekDueDate) : 'Pending'} done={Boolean(finalResponseDate || resolvedDate || (fourWeekDueDate && new Date(fourWeekDueDate) >= now))} warn={Boolean(fourWeekDueDate && new Date(fourWeekDueDate) < now && !finalResponseDate && !resolvedDate)} />
-        <DeadlineRow label="8-week due" value={eightWeekDueDate ? formatDate(eightWeekDueDate) : 'Pending'} done={Boolean(finalResponseDate || resolvedDate)} warn={overdue} />
+        <DeadlineRow label="4-week due" value={fourWeekDueDate ? formatDate(fourWeekDueDate) : 'Pending'} done={closed} warn={Boolean(fourWeekDueDate && (slaSummary?.daysToFourWeekDue ?? 0) < 0 && !closed)} />
+        <DeadlineRow label="8-week due" value={eightWeekDueDate ? formatDate(eightWeekDueDate) : 'Pending'} done={closed} warn={overdue} />
         <DeadlineRow label="Final response" value={finalResponseDate ? formatDate(finalResponseDate) : resolvedDate ? formatDate(resolvedDate) : 'Pending'} done={Boolean(finalResponseDate || resolvedDate)} />
         {slaSummary?.nextMilestoneLabel ? (
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">

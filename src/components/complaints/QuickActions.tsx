@@ -22,12 +22,14 @@ export function QuickActions({
   const [assignee, setAssignee] = useState(complaint.assignedTo || '');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const hasNote = useMemo(() => note.trim().length > 0, [note]);
   const { can } = useAuth();
   const canManage = can('operator');
 
   async function updateComplaint(body: Record<string, unknown>) {
     setSaving(true);
+    setError(null);
     try {
       const response = await fetch(`/api/complaints/${complaint.id}`, {
         method: 'PATCH',
@@ -39,6 +41,8 @@ export function QuickActions({
         throw new Error(payload.error || 'Failed to update complaint.');
       }
       await onRefresh();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'The complaint update failed.');
     } finally {
       setSaving(false);
     }
@@ -47,6 +51,7 @@ export function QuickActions({
   async function addNote() {
     if (!hasNote) return;
     setSaving(true);
+    setError(null);
     try {
       const response = await fetch(`/api/complaints/${complaint.id}/activities`, {
         method: 'POST',
@@ -59,6 +64,8 @@ export function QuickActions({
       }
       setNote('');
       await onRefresh();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'The complaint update failed.');
     } finally {
       setSaving(false);
     }
@@ -68,14 +75,15 @@ export function QuickActions({
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="p-4">
         <CardTitle className="text-base">Quick Actions</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 p-4 pt-0">
+        {error && <p role="alert" className="text-sm text-rose-800">{error}</p>}
         <label className="block text-sm">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Status</span>
           <div className="flex gap-2">
-            <select value={status} onChange={(event) => setStatus(event.target.value as ComplaintStatus)} className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <select value={status} onChange={(event) => setStatus(event.target.value as ComplaintStatus)} className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
               {STATUS_OPTIONS.map((option) => (
                 <option key={option} value={option}>{option}</option>
               ))}
@@ -89,7 +97,7 @@ export function QuickActions({
         <label className="block text-sm">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Priority</span>
           <div className="flex gap-2">
-            <select value={priority} onChange={(event) => setPriority(event.target.value as ComplaintPriority)} className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <select value={priority} onChange={(event) => setPriority(event.target.value as ComplaintPriority)} className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
               {PRIORITY_OPTIONS.map((option) => (
                 <option key={option} value={option}>{option}</option>
               ))}
@@ -103,7 +111,7 @@ export function QuickActions({
         <label className="block text-sm">
           <span className="mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400"><UserRound className="h-3.5 w-3.5" />Assign owner</span>
           <div className="flex gap-2">
-            <input value={assignee} onChange={(event) => setAssignee(event.target.value)} placeholder="e.g. Complaints lead" className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <input value={assignee} onChange={(event) => setAssignee(event.target.value)} placeholder="e.g. Complaints lead" className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm" />
             <Button size="sm" variant="outline" onClick={() => void updateComplaint({ assignedTo: assignee || null })} disabled={saving || assignee === (complaint.assignedTo || '')}>
               Assign
             </Button>
@@ -112,7 +120,7 @@ export function QuickActions({
 
         <label className="block text-sm">
           <span className="mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400"><MessageSquarePlus className="h-3.5 w-3.5" />Add timeline note</span>
-          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={4} placeholder="Record a management note, escalation, or next step." className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} placeholder="Record a management note, escalation, or next step." className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
         </label>
 
         <Button className="w-full gap-2" onClick={() => void addNote()} disabled={saving || !hasNote}>

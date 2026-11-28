@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Loader2, Scale } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,25 +27,31 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'timeline' | 'evidence' | 'letters'>('overview');
 
+  const request = useRef<AbortController | null>(null);
+
   const fetchComplaint = useCallback(async () => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/complaints/${complaintId}`);
+      const response = await fetch(`/api/complaints/${complaintId}`, { cache: 'no-store', signal: controller.signal });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(payload.error || 'Failed to load complaint.');
       }
-      setComplaint(payload.complaint || null);
+      if (!controller.signal.aborted) setComplaint(payload.complaint || null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load complaint.');
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Failed to load complaint.');
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [complaintId]);
 
   useEffect(() => {
     void fetchComplaint();
+    return () => request.current?.abort();
   }, [fetchComplaint]);
 
   const statusTone = useMemo(() => {
@@ -63,11 +69,11 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
     }
   }, [complaint?.status]);
 
-  if (loading) {
-    return <div className="flex h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-slate-400" /></div>;
+  if (loading && complaint?.id !== complaintId) {
+    return <div className="flex items-center justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-slate-400" /></div>;
   }
 
-  if (!complaint || error) {
+  if (!complaint || complaint.id !== complaintId) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8 text-center">
         <p className="text-lg font-semibold text-slate-900">Complaint unavailable</p>
@@ -81,29 +87,45 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-4 py-5 md:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
-        <div>
-          <Link href="/complaints" className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-blue-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-4 sm:px-5 shadow-sm">
+        <div className="min-w-0">
+          <Link href="/complaints" className="mb-2 inline-flex items-center gap-2 text-sm font-medium text-teal-800">
             <ArrowLeft className="h-4 w-4" /> Back to complaints workspace
           </Link>
-          <h1 className="text-2xl font-semibold text-slate-900">{complaint.complainantName}</h1>
-          <p className="mt-1 text-sm text-slate-500">Reference {complaint.complaintReference} · {complaint.firmName}</p>
+          <h1 className="break-words text-2xl font-semibold tracking-tight text-slate-900">{complaint.complainantName}</h1>
+          <p className="mt-1 break-words text-sm text-slate-600">Reference {complaint.complaintReference} · {complaint.firmName}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge className={statusTone}>{complaint.status.replace(/_/g, ' ')}</Badge>
-          <Badge variant="outline">{complaint.priority}</Badge>
+          <Badge className={`${statusTone} capitalize`}>{complaint.status.replace(/_/g, ' ')}</Badge>
+          <Badge variant="outline" className={complaint.priority === 'urgent' || complaint.priority === 'high' ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-slate-200 bg-slate-100 text-slate-800'}>{complaint.priority} priority</Badge>
           {complaint.fosReferred ? <Badge className="bg-rose-100 text-rose-700"><Scale className="mr-1 h-3.5 w-3.5" />FOS referred</Badge> : null}
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.75fr_0.95fr]">
-        <div className="space-y-5">
-          <div className="flex gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">
+          {error}
+          <button type="button" className="font-semibold underline" onClick={() => void fetchComplaint()}>Retry</button>
+        </div>
+      )}
+
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+        <Row label="Assigned owner" value={complaint.assignedTo || 'Unassigned'} />
+        <Row label="Received" value={formatDate(complaint.receivedDate)} />
+        <Row label="Final response due" value={complaint.eightWeekDueDate ? formatDate(complaint.eightWeekDueDate) : 'Unscheduled'} />
+        <Row label="Product" value={complaint.product || 'Unspecified'} />
+      </dl>
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <div aria-label="Complaint sections" role="group" className="flex flex-wrap gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
             {(['overview', 'timeline', 'evidence', 'letters'] as const).map((tab) => (
               <button
                 key={tab}
+                type="button"
+                aria-pressed={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeTab === tab ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                className={`rounded-xl px-3 py-2 text-sm font-semibold ${activeTab === tab ? 'bg-teal-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
               >
                 {tab === 'letters' ? 'Letters & Responses' : tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>
@@ -111,37 +133,22 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
           </div>
 
           {activeTab === 'overview' ? (
-            <div className="grid gap-5 md:grid-cols-2">
+            <>
               <Card>
-                <CardHeader><CardTitle className="text-base">Complaint Snapshot</CardTitle></CardHeader>
-                <CardContent className="space-y-3 text-sm text-slate-600">
-                  <Row label="Received" value={formatDate(complaint.receivedDate)} />
-                  <Row label="Product" value={complaint.product || 'Unspecified'} />
-                  <Row label="Assigned owner" value={complaint.assignedTo || 'Unassigned'} />
-                  <Row label="Root cause" value={complaint.rootCause || 'Not yet classified'} />
-                  <Row label="Updated" value={formatDateTime(complaint.updatedAt)} />
-                  {complaint.linkedFosCaseId ? <Row label="Linked FOS case" value={complaint.linkedFosCaseId} /> : null}
+                <CardHeader className="p-4"><CardTitle className="text-base">Complaint summary</CardTitle></CardHeader>
+                <CardContent className="space-y-3 p-4 pt-0 text-sm text-slate-700">
+                  <p className="whitespace-pre-line break-words">{complaint.description || 'No complaint narrative has been captured yet.'}</p>
+                  <dl className="grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2">
+                    <Row label="Root cause" value={complaint.rootCause || 'Not yet classified'} />
+                    <Row label="Updated" value={formatDateTime(complaint.updatedAt)} />
+                    <Row label="Resolution" value={complaint.resolution || 'No final resolution recorded'} />
+                    <Row label="Compensation / redress" value={complaint.compensationAmount != null ? `£${formatNumber(complaint.compensationAmount)}` : 'No redress recorded'} />
+                    {complaint.linkedFosCaseId ? <Row label="Linked FOS case" value={complaint.linkedFosCaseId} /> : null}
+                  </dl>
                 </CardContent>
               </Card>
-
-              <Card>
-                <CardHeader><CardTitle className="text-base">Narrative</CardTitle></CardHeader>
-                <CardContent className="space-y-4 text-sm text-slate-600">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Description</p>
-                    <p className="mt-1 whitespace-pre-line">{complaint.description || 'No complaint narrative has been captured yet.'}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Resolution</p>
-                    <p className="mt-1 whitespace-pre-line">{complaint.resolution || 'No final resolution has been recorded yet.'}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Compensation / redress</p>
-                    <p className="mt-1">{complaint.compensationAmount != null ? `£${formatNumber(complaint.compensationAmount)}` : 'No redress recorded'}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+              <ComplaintTimeline activities={complaint.activities?.slice(0, 3) || []} onViewAll={() => setActiveTab('timeline')} />
+            </>
           ) : null}
 
           {activeTab === 'timeline' ? <ComplaintTimeline activities={complaint.activities || []} /> : null}
@@ -151,7 +158,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
           {activeTab === 'letters' ? <ComplaintLettersPanel complaint={complaint} letters={complaint.letters || []} onRefresh={fetchComplaint} /> : null}
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-4">
           <DeadlineTracker
             receivedDate={complaint.receivedDate}
             fourWeekDueDate={complaint.fourWeekDueDate}
@@ -170,9 +177,9 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</p>
-      <p className="mt-1 text-sm text-slate-700">{value}</p>
+    <div className="min-w-0 bg-white px-3 py-2.5">
+      <dt className="text-xs font-medium text-slate-600">{label}</dt>
+      <dd className="mt-0.5 whitespace-pre-line break-words text-sm font-medium text-slate-900">{value}</dd>
     </div>
   );
 }

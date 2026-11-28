@@ -71,7 +71,6 @@ export default async function CheckPage() {
           status={landing.status}
           liveStats={{
             publishedDecisions: landing.metrics[0]?.value || 'Live',
-            publicPages: landing.metrics[1]?.value || 'Live',
             upheldRate: landing.metrics[2]?.value || 'Live',
             latestYear: landing.metrics[3]?.value || 'Current',
             featuredLinks: landing.featured.slice(0, 3).map((item) => ({ title: item.title, href: item.href })),

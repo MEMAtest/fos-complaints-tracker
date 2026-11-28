@@ -23,7 +23,6 @@ type CheckEstimatorPageProps = {
   status: PublicDataStatus;
   liveStats: {
     publishedDecisions: string;
-    publicPages: string;
     upheldRate: string;
     latestYear: string;
     featuredLinks: Array<{ title: string; href: string }>;
@@ -185,71 +184,42 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
     <div className="pb-20">
       <section className="relative overflow-hidden border-b border-slate-200 bg-[linear-gradient(180deg,#fcfbf7_0%,#f4f8ff_54%,#eef4ff_100%)]">
         <div className="absolute inset-x-0 top-0 h-48 bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,0.12),transparent_30%),radial-gradient(circle_at_top_right,rgba(245,158,11,0.14),transparent_24%)]" />
-        <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 md:px-8 md:py-12 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
-          <div className="relative z-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-sky-700">Public estimator</p>
-            <h1 className="mt-4 max-w-xl text-4xl font-semibold tracking-tight text-slate-950 md:text-5xl md:leading-[0.98]">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-5 px-4 py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] md:px-8 md:py-8">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-800">Public estimator</p>
+            <h1 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight text-slate-950 md:text-5xl">
               Complaint Outcome Estimator
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
-              Check the live upheld-rate signal for a complaint context in seconds. Start with product and root cause,
-              then overlay a firm where you have one.
+            <p className="mt-3 max-w-xl text-base leading-6 text-slate-700">
+              See how comparable published ombudsman decisions resolved. Choose a product and optionally narrow by root cause or firm.
             </p>
-            <div className="mt-8 grid gap-3 sm:max-w-2xl sm:grid-cols-2">
-              <div className="rounded-[1.4rem] border border-slate-200 bg-white/92 p-4 shadow-sm">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Published decisions</p>
-                <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">{liveStats.publishedDecisions}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">Live public corpus behind the estimate.</p>
-              </div>
-              <div className="rounded-[1.4rem] border border-slate-200 bg-[linear-gradient(180deg,#fff8ed_0%,#ffffff_100%)] p-4 shadow-sm">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Current upheld rate</p>
-                <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">{liveStats.upheldRate}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">A live read on how the published corpus is resolving today.</p>
-              </div>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-3 text-sm text-slate-600">
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:flex sm:flex-wrap sm:gap-4">
               {[
-                'Public first: search the signal before you open the workspace',
-                'Sample size shown alongside every estimate',
-                'Firm overlay where published decisions exist',
-              ].map((item) => (
-                <span key={item} className="inline-flex rounded-full border border-slate-200 bg-white/88 px-4 py-2 shadow-sm">
-                  {item}
-                </span>
+                ['Published decisions', liveStats.publishedDecisions],
+                ['Corpus upheld rate', liveStats.upheldRate],
+                ['Latest decision year', liveStats.latestYear],
+              ].map(([label, value]) => (
+                <div key={label} className="border-l-2 border-violet-300 pl-2.5">
+                  <dt className="text-xs text-slate-700">{label}</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums text-slate-950">{value}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
+            <a href="#estimate" className="mt-4 inline-flex rounded-xl bg-violet-800 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-900">Start an estimate</a>
           </div>
 
-          <div className="relative rounded-[2.3rem] border border-slate-200/80 bg-white/55 p-3 shadow-[0_24px_70px_rgba(15,23,42,0.10)]">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-violet-100 bg-white">
-              <Image
-                src="/images/illustrations/estimator-journey.webp"
-                alt=""
-                fill
-                priority
-                sizes="(min-width: 1024px) 52vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute bottom-[21%] left-[16%] w-[31%] rounded-[1.15rem] border-2 border-[#16245b] bg-white/96 px-3 py-2.5 shadow-[0_12px_30px_rgba(44,36,111,0.16)] backdrop-blur">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-violet-700">Current upheld rate</p>
-                <p className="mt-1 text-xl font-semibold tracking-tight text-[#13214d] md:text-2xl">{liveStats.upheldRate}</p>
-              </div>
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[1.25rem] border border-slate-200 bg-white p-4">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500">Public insight pages</p>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <p className="text-xl font-semibold tracking-tight text-slate-950">{liveStats.publicPages}</p>
-                  <span className="text-xs font-medium text-sky-700">Explore evidence</span>
-                </div>
-              </div>
-              <div className="rounded-[1.25rem] border border-[#102a4e] bg-[#102a4e] p-4 text-white">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-white/55">Latest year in focus</p>
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <p className="text-xl font-semibold tracking-tight">{liveStats.latestYear}</p>
-                  <span className="text-xs font-medium text-white/70">Live focus</span>
-                </div>
-              </div>
+          <div aria-hidden="true" className="relative mx-auto hidden aspect-[4/3] w-full max-w-[420px] overflow-hidden rounded-2xl md:block">
+            <Image
+              src="/images/illustrations/estimator-journey.webp"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 420px, (min-width: 768px) 42vw, 1px"
+              className="object-contain"
+            />
+            <div className="absolute left-[16.7%] top-[63.2%] flex h-[14%] w-[29.4%] flex-col items-center justify-center rounded-[18%] border border-[#16245b] bg-[#f7f6ff]">
+              <span className="text-[8px] font-semibold uppercase leading-tight tracking-wide text-violet-800">Corpus upheld</span>
+              <span className="text-base font-semibold leading-tight tabular-nums text-[#13214d]">{liveStats.upheldRate}</span>
             </div>
           </div>
         </div>
@@ -258,7 +228,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
       <div className="mx-auto w-full max-w-7xl px-4 pt-6 md:px-8">
         <PublicStatusBanner status={status} className="mb-6" />
         <section className="relative z-10 grid items-start gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+          <div id="estimate" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <Sparkles className="h-4 w-4 text-amber-500" />
               Guided estimate
@@ -270,7 +240,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
               Product is required. Root cause and firm are optional, but they sharpen the signal when published decisions exist.
             </p>
 
-            <form onSubmit={handleSubmit} className="mt-6 rounded-[1.9rem] border border-slate-200 bg-[linear-gradient(180deg,#fffefb_0%,#f8fbff_100%)] p-5 shadow-sm md:p-6">
+            <form onSubmit={handleSubmit} className="mt-4 rounded-2xl border border-slate-200 bg-[linear-gradient(180deg,#fffefb_0%,#f8fbff_100%)] p-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="md:col-span-2">
                   <label htmlFor="check-product" className="block text-sm font-medium text-slate-700">

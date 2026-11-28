@@ -2,6 +2,8 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/components/auth/auth-provider';
+import { WorkspaceOperations } from './workspace-operations';
 import { ArrowRight, BarChart3, ClipboardList, FileBarChart, GitCompare, Search as SearchIcon } from 'lucide-react';
 import { ExpandableCard } from '@/components/shared/expandable-card';
 import { useFosFilters } from '@/hooks/use-fos-filters';
@@ -19,6 +21,8 @@ import { YearFilterBar } from '@/components/shared/year-filter-bar';
 import { formatNumber, formatPercent, formatDate, formatDateTime } from '@/lib/utils';
 
 export default function FOSComplaintsDashboardPage() {
+  const { user } = useAuth();
+  const IntelligenceHeading = user ? 'h2' : 'h1';
   const {
     filters,
     queryDraft,
@@ -85,13 +89,15 @@ export default function FOSComplaintsDashboardPage() {
       )}
 
       <div className="relative mx-auto flex w-full max-w-[1320px] flex-col gap-5 px-4 py-5 md:px-8">
+        {user && <WorkspaceOperations key={user.id} />}
+
         {/* Header */}
         <section className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-teal-700">Management platform</p>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            <IntelligenceHeading className="text-2xl font-semibold tracking-tight text-slate-900">
               FOS Complaints Intelligence
-            </h1>
+            </IntelligenceHeading>
             <p className="mt-1 text-sm text-slate-600">
               Search-first adjudication intelligence from the Financial Ombudsman decisions corpus.
             </p>
