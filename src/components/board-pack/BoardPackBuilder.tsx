@@ -189,6 +189,10 @@ export function BoardPackBuilder() {
         </div> : null}
       </section>
 
+      {message ? (
+        <div role="status" className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">{message}</div>
+      ) : null}
+
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader className="p-4"><CardTitle className="text-base">Board pack scope</CardTitle></CardHeader>
@@ -244,101 +248,102 @@ export function BoardPackBuilder() {
           </CardContent>
         </Card>
 
-        <div className="min-w-0 space-y-4">
-          <Card>
-            <CardHeader className="p-4"><CardTitle className="text-base">Preview</CardTitle></CardHeader>
-            <CardContent className="space-y-3 p-4 pt-0" aria-busy={loadingPreview}>
-              {loadingPreview ? (
-                <div className="flex items-center justify-center gap-2 py-5 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin" /> Updating preview</div>
-              ) : preview ? (
-                <>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                    <p className="font-semibold text-slate-900">{preview.branding.organizationName}</p>
-                    <p className="mt-1">{preview.branding.subtitle || 'Board-ready complaints and ombudsman intelligence pack'}</p>
+        <Card>
+          <CardHeader className="p-4"><CardTitle className="text-base">Preview</CardTitle></CardHeader>
+          <CardContent className="space-y-3 p-4 pt-0" aria-busy={loadingPreview}>
+            {loadingPreview ? (
+              <div className="flex items-center justify-center gap-2 py-5 text-sm text-slate-600"><Loader2 className="h-4 w-4 animate-spin" /> Updating preview</div>
+            ) : preview ? (
+              <>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                  <p className="font-semibold text-slate-900">{preview.branding.organizationName}</p>
+                  <p className="mt-1">{preview.branding.subtitle || 'Board-ready complaints and ombudsman intelligence pack'}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+                  <SummaryCard label="FOS cases" value={formatNumber(preview.metrics.totalCases)} />
+                  <SummaryCard label="Upheld rate" value={`${preview.metrics.upheldRate.toFixed(1)}%`} />
+                  <SummaryCard label="Open complaints" value={formatNumber(preview.metrics.complaintsOpen)} />
+                  <SummaryCard label="Overdue complaints" alert value={formatNumber(preview.metrics.overdueComplaints)} />
+                  <SummaryCard label="Open actions" value={formatNumber(preview.metrics.openActions)} />
+                  <SummaryCard label="Overdue actions" alert value={formatNumber(preview.metrics.overdueActions)} />
+                  <SummaryCard label="Appendix letters" value={formatNumber(preview.metrics.appendixLetters)} />
+                  <SummaryCard label="Appendix evidence" value={formatNumber(preview.metrics.appendixEvidence)} />
+                  <SummaryCard label="Appendix actions" value={formatNumber(preview.metrics.appendixActions)} />
+                  <SummaryCard label="FOS referred" value={formatNumber(preview.metrics.fosReferredCount)} />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Included sections</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {preview.sections.map((section) => (
+                      <span key={section.key} className={`rounded-full px-3 py-1 text-xs font-semibold ${section.status === 'included' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                        {section.title}
+                      </span>
+                    ))}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <SummaryCard label="FOS cases" value={formatNumber(preview.metrics.totalCases)} />
-                    <SummaryCard label="Upheld rate" value={`${preview.metrics.upheldRate.toFixed(1)}%`} />
-                    <SummaryCard label="Open complaints" value={formatNumber(preview.metrics.complaintsOpen)} />
-                    <SummaryCard label="Overdue complaints" alert value={formatNumber(preview.metrics.overdueComplaints)} />
-                    <SummaryCard label="Open actions" value={formatNumber(preview.metrics.openActions)} />
-                    <SummaryCard label="Overdue actions" alert value={formatNumber(preview.metrics.overdueActions)} />
-                    <SummaryCard label="Appendix letters" value={formatNumber(preview.metrics.appendixLetters)} />
-                    <SummaryCard label="Appendix evidence" value={formatNumber(preview.metrics.appendixEvidence)} />
-                    <SummaryCard label="Appendix actions" value={formatNumber(preview.metrics.appendixActions)} />
-                    <SummaryCard label="FOS referred" value={formatNumber(preview.metrics.fosReferredCount)} />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Included sections</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {preview.sections.map((section) => (
-                        <span key={section.key} className={`rounded-full px-3 py-1 text-xs font-semibold ${section.status === 'included' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
-                          {section.title}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              ) : null}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="p-4"><CardTitle className="text-base">Saved definitions</CardTitle></CardHeader>
-            <CardContent className="space-y-3 p-4 pt-0" data-testid="board-pack-definitions">
-              {(preview?.savedDefinitions || []).length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">No saved board-pack definitions yet.</p>
-              ) : (
-                preview?.savedDefinitions.map((definition) => (
-                  <div key={definition.id} data-testid="board-pack-definition-card" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
-                    <div>
-                      <p className="font-semibold text-slate-900">{definition.name}</p>
-                      <p className="text-xs text-slate-500">{definition.templateKey ? definition.templateKey.replace(/_/g, ' ') : 'custom'} · updated {formatDateTime(definition.updatedAt)}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="gap-2" onClick={() => loadDefinition(definition)}>
-                        <Bookmark className="h-3.5 w-3.5" /> Load
-                      </Button>
-                      {canGenerate ? <Button size="sm" variant="outline" className="gap-2" onClick={() => void deleteDefinition(definition.id)} disabled={deletingDefinitionId === definition.id}>
-                        {deletingDefinitionId === definition.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                        Delete
-                      </Button> : null}
-                    </div>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="p-4"><CardTitle className="text-base">Recent generated packs</CardTitle></CardHeader>
-            <CardContent className="space-y-3 p-4 pt-0">
-              {(preview?.recentRuns || []).length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">No board packs have been generated yet.</p>
-              ) : (
-                preview?.recentRuns.map((run) => (
-                  <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
-                    <div>
-                      <p className="font-semibold text-slate-900">{run.title}</p>
-                      <p className="text-xs text-slate-500">{formatDateTime(run.createdAt)}</p>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="rounded-full bg-slate-100 px-2 py-1">{run.format.toUpperCase()}</span>
-                      <span className={`rounded-full px-2 py-1 ${run.status === 'success' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>{run.status}</span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                </div>
+              </>
+            ) : null}
+          </CardContent>
+        </Card>
       </div>
 
-      <ComplaintWorkspaceSettingsPanel />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="p-4"><CardTitle className="text-base">Saved definitions</CardTitle></CardHeader>
+          <CardContent className="space-y-3 p-4 pt-0" data-testid="board-pack-definitions">
+            {(preview?.savedDefinitions || []).length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">No saved board-pack definitions yet.</p>
+            ) : (
+              preview?.savedDefinitions.map((definition) => (
+                <div key={definition.id} data-testid="board-pack-definition-card" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
+                  <div>
+                    <p className="font-semibold text-slate-900">{definition.name}</p>
+                    <p className="text-xs text-slate-500">{definition.templateKey ? definition.templateKey.replace(/_/g, ' ') : 'custom'} · updated {formatDateTime(definition.updatedAt)}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" className="gap-2" onClick={() => loadDefinition(definition)}>
+                      <Bookmark className="h-3.5 w-3.5" /> Load
+                    </Button>
+                    {canGenerate ? <Button size="sm" variant="outline" className="gap-2" onClick={() => void deleteDefinition(definition.id)} disabled={deletingDefinitionId === definition.id}>
+                      {deletingDefinitionId === definition.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                      Delete
+                    </Button> : null}
+                  </div>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
 
-      {message ? (
-        <div role="status" className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">{message}</div>
-      ) : null}
+        <Card>
+          <CardHeader className="p-4"><CardTitle className="text-base">Recent generated packs</CardTitle></CardHeader>
+          <CardContent className="space-y-3 p-4 pt-0">
+            {(preview?.recentRuns || []).length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600">No board packs have been generated yet.</p>
+            ) : (
+              preview?.recentRuns.map((run) => (
+                <div key={run.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm">
+                  <div>
+                    <p className="font-semibold text-slate-900">{run.title}</p>
+                    <p className="text-xs text-slate-500">{formatDateTime(run.createdAt)}</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="rounded-full bg-slate-100 px-2 py-1">{run.format.toUpperCase()}</span>
+                    <span className={`rounded-full px-2 py-1 ${run.status === 'success' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>{run.status}</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <details className="rounded-xl border border-slate-200 bg-white">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800">Brand and correspondence policy</summary>
+        <div className="border-t border-slate-100 p-3">
+          <ComplaintWorkspaceSettingsPanel compact />
+        </div>
+      </details>
     </div>
   );
 }

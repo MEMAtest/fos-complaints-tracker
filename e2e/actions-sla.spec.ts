@@ -27,8 +27,9 @@ test('complaint actions panel surfaces system SLA actions and supports manual ac
 
     await page.goto(`/complaints/${complaintId}`);
     await expect(page.getByTestId('sla-state')).toContainText(/overdue/i, { timeout: 15_000 });
-    await expect(page.getByText('Issue 4-week progress update')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('Issue 8-week final response')).toBeVisible({ timeout: 15_000 });
+    const actions = page.getByTestId('actions-list');
+    await expect(actions.getByText('Issue 4-week progress update', { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(actions.getByText('Issue 8-week final response', { exact: true })).toBeVisible({ timeout: 15_000 });
 
     await page.getByTestId('action-title-input').fill('Call complainant with remediation update');
     await page.getByTestId('action-due-date-input').fill(manualDueDate);

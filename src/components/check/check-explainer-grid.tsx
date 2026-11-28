@@ -108,7 +108,7 @@ export function CheckExplainerGrid() {
   return (
     <aside className="self-start overflow-hidden rounded-[1.9rem] border border-slate-200 bg-slate-50/80">
       <div className="border-b border-slate-200 bg-white px-5 py-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-700">Four-step estimator journey</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-700">Illustrated guide</p>
         <h3 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">From question to useful signal</h3>
       </div>
       <div className="grid gap-px bg-slate-200 xl:grid-cols-2">

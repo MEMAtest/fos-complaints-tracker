@@ -40,7 +40,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             <span className="text-sm font-bold text-[#08162f]" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
               RegComplaints
             </span>
-            <h1 className="text-xs font-semibold text-slate-600 md:text-sm">FOS Complaints Intelligence</h1>
+            <span className="hidden text-sm font-semibold text-slate-600 md:inline">FOS Complaints Intelligence</span>
           </div>
         </div>
       </div>
