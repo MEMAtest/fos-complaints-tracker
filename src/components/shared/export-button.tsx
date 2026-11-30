@@ -45,13 +45,13 @@ export function ExportButton({ onExportCsv, onExportPdf, boardPackHref = '/board
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="sm" className="gap-2 bg-blue-600 text-white hover:bg-blue-700 border-0" disabled={loading !== null}>
+        <Button size="sm" aria-label="Export Report" className="min-h-10 min-w-10 gap-2 border-0 bg-blue-600 px-2.5 text-white hover:bg-blue-700 sm:px-3" disabled={loading !== null}>
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Download className="h-4 w-4" />
           )}
-          Export Report
+          <span className="hidden sm:inline">Export Report</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

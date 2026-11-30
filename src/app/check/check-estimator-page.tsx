@@ -25,7 +25,8 @@ type CheckEstimatorPageProps = {
     publishedDecisions: string;
     upheldRate: string;
     latestYear: string;
-    featuredLinks: Array<{ title: string; href: string }>;
+    firms: Array<{ name: string; href: string }>;
+    products: Array<{ name: string; href: string }>;
   };
 };
 
@@ -87,7 +88,7 @@ function buildExampleChips(options: { products: string[]; rootCauses: string[] }
 }
 
 export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProps) {
-  const { brief, firmOverlay, loading, error, options, optionsLoading, fetchEstimate } = useCheckEstimator();
+  const { estimate, loading, error, options, optionsLoading, fetchEstimate, clearEstimate } = useCheckEstimator();
   const workspaceHref = getWorkspaceEntryHref();
 
   const [product, setProduct] = useState('');
@@ -97,7 +98,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
   const [firmSearchLoading, setFirmSearchLoading] = useState(false);
   const [firmDropdownOpen, setFirmDropdownOpen] = useState(false);
   const firmBoxRef = useRef<HTMLDivElement | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [needsRerun, setNeedsRerun] = useState(false);
 
   useEffect(() => {
     const query = firm.trim();
@@ -146,10 +147,16 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
     [exampleChips, firm, product, rootCause]
   );
 
+  function changeSelection(update: (value: string) => void, value: string) {
+    update(value);
+    if (estimate || loading || error) setNeedsRerun(true);
+    clearEstimate();
+  }
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!product) return;
-    setSubmitted(true);
+    setNeedsRerun(false);
     trackPublicEvent('check_estimate_submitted', {
       product,
       rootCause: rootCause || 'any',
@@ -158,14 +165,16 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
       firm: firm || 'none',
       source: 'manual',
     });
-    void fetchEstimate(product, rootCause || undefined, firm || undefined);
+    setFirmDropdownOpen(false);
+    void fetchEstimate(product, rootCause || undefined, firm.trim() || undefined);
   }
 
   function handleExampleSelect(chip: CheckExampleChip) {
     setProduct(chip.product);
     setRootCause(chip.rootCause || '');
     setFirm(chip.firm || '');
-    setSubmitted(true);
+    setFirmDropdownOpen(false);
+    setNeedsRerun(false);
     trackPublicEvent('check_example_selected', {
       label: chip.label,
       product: chip.product,
@@ -175,10 +184,19 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
     void fetchEstimate(chip.product, chip.rootCause, chip.firm);
   }
 
+  const brief = estimate?.brief;
+  const firmOverlay = estimate?.firmOverlay;
   const risk = brief?.riskAssessment;
-  const fullAdvisorHref = product
-    ? `/advisor?product=${encodeURIComponent(product)}${rootCause ? `&rootCause=${encodeURIComponent(rootCause)}` : ''}`
+  const resultProduct = brief?.query.product;
+  const resultRootCause = brief?.query.rootCause;
+  const requestedRootCause = estimate?.requestedRootCause;
+  const requestedFirm = estimate?.requestedFirm;
+  const broadenedFirm = Boolean(requestedRootCause && firmOverlay?.sourceScope === 'product_only');
+  const fullAdvisorHref = resultProduct
+    ? `/advisor?product=${encodeURIComponent(resultProduct)}${resultRootCause ? `&rootCause=${encodeURIComponent(resultRootCause)}` : ''}`
     : '/advisor';
+  const firmProfile = liveStats.firms.find(({ name }) => name.toLowerCase() === firmOverlay?.firmName.toLowerCase());
+  const productProfile = liveStats.products.find(({ name }) => name.toLowerCase() === resultProduct?.toLowerCase());
 
   return (
     <div className="pb-20">
@@ -249,7 +267,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                   <select
                     id="check-product"
                     value={product}
-                    onChange={(event) => setProduct(event.target.value)}
+                    onChange={(event) => changeSelection(setProduct, event.target.value)}
                     disabled={optionsLoading}
                     required
                     className="mt-2 block w-full rounded-[1rem] border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50"
@@ -269,7 +287,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                   <select
                     id="check-root-cause"
                     value={rootCause}
-                    onChange={(event) => setRootCause(event.target.value)}
+                    onChange={(event) => changeSelection(setRootCause, event.target.value)}
                     disabled={optionsLoading}
                     className="mt-2 block w-full rounded-[1rem] border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50"
                   >
@@ -297,7 +315,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                       aria-controls="check-firm-suggestions"
                       onFocus={() => setFirmDropdownOpen(true)}
                       onChange={(event) => {
-                        setFirm(event.target.value);
+                        changeSelection(setFirm, event.target.value);
                         setFirmDropdownOpen(true);
                       }}
                       placeholder="Start typing a firm (e.g. Barclays, Lloyds)..."
@@ -322,7 +340,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                                 type="button"
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
-                                  setFirm(item.firm);
+                                  if (item.firm !== firm) changeSelection(setFirm, item.firm);
                                   setFirmDropdownOpen(false);
                                 }}
                                 className="flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs transition hover:bg-slate-50"
@@ -344,6 +362,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
 
               <CheckExampleChips chips={exampleChips} activeLabel={activeExampleLabel} onSelect={handleExampleSelect} />
 
+              {needsRerun && <p role="status" className="mt-4 text-sm text-slate-700">Selections changed. Run the estimate again to see results for this context.</p>}
               <button
                 type="submit"
                 disabled={!product || loading}
@@ -357,7 +376,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                 ) : (
                   <>
                     <Search className="h-4 w-4" />
-                    Estimate likely uphold exposure
+                    {needsRerun ? 'Run estimate again' : 'Estimate likely uphold exposure'}
                   </>
                 )}
               </button>
@@ -396,6 +415,13 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
 
       {brief && risk ? (
         <div className="mx-auto mt-10 flex w-full max-w-7xl flex-col gap-8 px-4 md:px-8">
+          <div className="rounded-2xl border border-violet-200 bg-white px-5 py-4 text-sm text-slate-800">
+            <h2 className="font-semibold">Estimate for {resultProduct}{resultRootCause ? ` · ${resultRootCause}` : ''}</h2>
+            <p className="mt-1">{firmOverlay ? `All-firm estimate with a separate ${firmOverlay.firmName} comparison.` : 'Estimate across firms.'}</p>
+            {requestedRootCause && !resultRootCause && (
+              <p className="mt-1">A separate brief is unavailable for {requestedRootCause}. The estimate uses the full product.</p>
+            )}
+          </div>
           <CheckResultsSummary
             upheldRate={risk.upheldRate}
             upholdRiskLevel={risk.upholdRiskLevel}
@@ -404,6 +430,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
             firmName={firmOverlay?.firmName}
             firmRate={firmOverlay?.upheldRate ?? null}
             overlayScope={firmOverlay?.sourceScope}
+            broadenedFirm={broadenedFirm}
           />
 
           <section className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -434,16 +461,17 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                     productRate={risk.upheldRate}
                     overallRate={risk.overallUpheldRate}
                     sourceScope={firmOverlay.sourceScope}
+                    benchmarkRootCause={resultRootCause}
                   />
                   <p className="mt-3 text-xs leading-5 text-slate-500">
-                    {firmOverlay.sourceScope === 'product_only' && rootCause
+                    {broadenedFirm
                       ? `Widened to the selected product because the firm + root-cause slice was too thin. Based on ${firmOverlay.totalCases.toLocaleString()} published decision${firmOverlay.totalCases !== 1 ? 's' : ''} for this firm in the wider product context.`
-                      : `Based on ${firmOverlay.totalCases.toLocaleString()} published decision${firmOverlay.totalCases !== 1 ? 's' : ''} for this firm in the selected ${rootCause ? 'product and root-cause' : 'product'} context.`}
+                      : `Based on ${firmOverlay.totalCases.toLocaleString()} published decision${firmOverlay.totalCases !== 1 ? 's' : ''} for this firm in the selected ${firmOverlay.sourceScope === 'product_root_cause' ? 'product and root-cause' : 'product'} context.`}
                   </p>
                 </div>
-              ) : submitted && firm && !loading ? (
+              ) : requestedFirm ? (
                 <div className="rounded-[1.9rem] border border-slate-200 bg-slate-50 p-5 text-center text-sm text-slate-600 shadow-sm">
-                  No published firm overlay was found for “{firm}” in this product slice. The wider product estimate is still shown above.
+                  No published firm overlay was found for “{requestedFirm}” in this product slice. The wider product estimate is still shown above.
                 </div>
               ) : null}
             </div>
@@ -472,18 +500,25 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
 
             <div className="rounded-[1.9rem] border border-slate-200 bg-white p-6 shadow-sm">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Public analysis links</p>
-              <h3 className="mt-3 text-xl font-semibold tracking-tight text-slate-950">Keep moving through the public intelligence layer</h3>
+              <h3 className="mt-3 text-xl font-semibold tracking-tight text-slate-950">Published analysis related to this estimate</h3>
               <div className="mt-5 grid gap-3">
-                {liveStats.featuredLinks.map((link) => (
+                {[
+                  { href: productProfile?.href || '/insights/products', title: productProfile ? `${resultProduct} product analysis` : 'Browse the product archive', scope: productProfile ? 'All firms and root causes for this product' : 'Search all published product analyses' },
+                  ...(requestedFirm ? [{
+                    href: firmProfile?.href || '/insights/firms',
+                    title: firmProfile ? `${firmOverlay?.firmName} firm analysis` : 'Browse the firm archive',
+                    scope: firmProfile ? 'All products and root causes for this firm' : 'Search all published firm analyses',
+                  }] : []),
+                ].map(({ href, title, scope }) => (
                   <PublicTrackedLink
-                    key={link.href}
-                    href={link.href}
+                    key={href}
+                    href={href}
                     eventName="public_link_clicked"
-                    eventProps={{ source: 'check_featured_links', destinationType: 'insight' }}
+                    eventProps={{ source: 'check_evidence_links', destinationType: 'insight' }}
                     className="rounded-[1.2rem] border border-slate-200 bg-[linear-gradient(180deg,#fff9ef_0%,#ffffff_100%)] px-4 py-3 transition hover:border-amber-300"
                   >
-                    <p className="font-semibold text-slate-950">{link.title}</p>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">Open a live public analysis page from the same corpus.</p>
+                    <p className="font-semibold text-slate-950">{title}</p>
+                    <p className="mt-1 text-sm leading-6 text-slate-600">{scope}</p>
                   </PublicTrackedLink>
                 ))}
               </div>
@@ -505,7 +540,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                 <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">Next step</p>
                 <h2 className="mt-3 text-2xl font-semibold tracking-tight">Move from a fast public estimate into the full complaint intelligence layer.</h2>
                 <p className="mt-4 max-w-2xl text-sm leading-7 text-white/72">
-                  Use the estimator to check likely exposure quickly, then open the full advisor brief for deeper narrative guidance or move into the workspace when the complaint needs handling depth.
+                  Open the Advisor brief for this estimate’s evidence across firms, or move into the workspace to handle a complaint.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <PublicTrackedLink
@@ -514,7 +549,7 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
                     eventProps={{ source: 'check_next_step', cta: 'advisor_brief' }}
                     className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-100"
                   >
-                    Get the full Advisor Brief
+                    Get the full Advisor Brief across firms
                     <ArrowRight className="h-4 w-4" />
                   </PublicTrackedLink>
                   <PublicTrackedLink

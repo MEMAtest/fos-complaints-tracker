@@ -1,12 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RegComplaintsLockup } from '@/components/brand/regcomplaints-brand';
 
-export function LoginForm({ nextPath }: { nextPath: string }) {
+export function LoginForm({ nextPath, destination }: { nextPath: string; destination: string }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [saving, setSaving] = useState(false);
@@ -43,7 +44,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           </div>
           <div>
             <CardTitle className="text-2xl font-semibold text-slate-900">Workspace sign in</CardTitle>
-            <p className="mt-1 text-sm text-slate-500">Sign in to RegComplaints operations, imports, and board-pack workflows.</p>
+            <p className="mt-1 text-sm text-slate-500">Sign in to open {destination}.</p>
           </div>
         </CardHeader>
         <CardContent>
@@ -53,6 +54,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
               <input
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
+                required
                 type="email"
                 data-testid="login-email"
                 autoComplete="username"
@@ -66,6 +68,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
               <input
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
+                required
                 type="password"
                 data-testid="login-password"
                 autoComplete="current-password"
@@ -74,13 +77,17 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
               />
             </label>
 
-            {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+            {error ? <p role="alert" className="text-sm text-rose-700">{error}</p> : null}
 
             <Button type="submit" className="w-full gap-2" disabled={saving} data-testid="login-submit">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
               Sign in
             </Button>
           </form>
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-4 text-sm">
+            <Link href="/workspace" className="font-semibold text-slate-700 underline underline-offset-2">Back to Workspace</Link>
+            <a href="mailto:contact@memaconsultants.com?subject=RegComplaints%20workspace%20access" className="font-semibold text-slate-700 underline underline-offset-2">Email for access help</a>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -376,6 +376,10 @@ function SlidePreview({
 export function GuidedDemoPanel({ steps, updatedAt }: GuidedDemoPanelProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const tabsId = useId();
+  const tabsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const [inspectModal, setInspectModal] = useState<InspectPayload>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const activeStep = steps[activeIndex] || steps[0];
@@ -432,10 +436,34 @@ export function GuidedDemoPanel({ steps, updatedAt }: GuidedDemoPanelProps) {
   const goPrevious = useCallback(() => goTo(activeIndex - 1, 'previous'), [activeIndex, goTo]);
 
   useEffect(() => {
-    if (paused || inspectModal || steps.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused || hovered || hasFocus || inspectModal || steps.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setTimeout(goNext, 6500);
     return () => window.clearTimeout(timer);
-  }, [goNext, inspectModal, paused, steps.length]);
+  }, [goNext, hasFocus, hovered, inspectModal, paused, steps.length]);
+
+  function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number;
+    switch (event.key) {
+      case 'ArrowLeft':
+        nextIndex = (index + steps.length - 1) % steps.length;
+        break;
+      case 'ArrowRight':
+        nextIndex = (index + 1) % steps.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = steps.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    goTo(nextIndex, 'keyboard');
+    tabsRef.current[nextIndex]?.focus();
+  }
 
   const liveDate = useMemo(() => (updatedAt ? formatDate(updatedAt) : null), [updatedAt]);
   if (!activeStep) return null;
@@ -446,11 +474,11 @@ export function GuidedDemoPanel({ steps, updatedAt }: GuidedDemoPanelProps) {
       className="relative"
       aria-roledescription="carousel"
       aria-label="What firms can do with RegComplaints"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setHasFocus(true)}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+        if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
       }}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -461,7 +489,12 @@ export function GuidedDemoPanel({ steps, updatedAt }: GuidedDemoPanelProps) {
               <button
                 key={step.key}
                 type="button"
+                id={`${tabsId}-${step.key}`}
+                ref={(node) => { tabsRef.current[index] = node; }}
                 role="tab"
+                aria-controls={`${tabsId}-panel`}
+                tabIndex={index === activeIndex ? 0 : -1}
+                onKeyDown={(event) => handleTabKey(event, index)}
                 aria-selected={index === activeIndex}
                 onClick={() => goTo(index)}
                 className={cn(
@@ -494,8 +527,10 @@ export function GuidedDemoPanel({ steps, updatedAt }: GuidedDemoPanelProps) {
         <div
           key={activeStep.key}
           className="rc-carousel-slide grid overflow-hidden rounded-[1.45rem] bg-white lg:grid-cols-[0.72fr_1.28fr]"
+          id={`${tabsId}-panel`}
           role="tabpanel"
-          aria-live="polite"
+          aria-labelledby={`${tabsId}-${activeStep.key}`}
+          aria-live={paused || hovered || hasFocus ? 'polite' : 'off'}
         >
           <div className="relative overflow-hidden bg-[linear-gradient(155deg,#08162f_0%,#0f1f4f_65%,#1c3678_120%)] p-5 text-white">
             <div className="relative flex h-full flex-col">

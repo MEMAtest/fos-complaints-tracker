@@ -35,7 +35,7 @@ const NAV_ITEMS: NavItem[] = [
 
 const INTELLIGENCE_HREFS = new Set(['/workspace', '/analysis', '/root-causes', '/comparison', '/insights', '/advisor']);
 
-export function SidebarNav() {
+export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -51,13 +51,14 @@ export function SidebarNav() {
       <nav className="flex h-full w-full flex-col bg-[linear-gradient(180deg,#081d36_0%,#102a4e_58%,#0a2944_100%)] px-3 py-4 text-white">
         <Link
           href="/"
+          onClick={onNavigate}
           aria-label="RegComplaints public home"
           className="mb-5 flex min-h-14 items-center rounded-xl px-2 transition hover:bg-white/8"
         >
           <RegComplaintsWordmark tone="on-dark" markWidth={34} subtitle="Management platform" />
         </Link>
 
-        <Link href="/" className="mb-5 flex items-center justify-between rounded-xl border border-white/10 bg-white/6 px-3 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white">
+        <Link href="/" onClick={onNavigate} className="mb-5 flex items-center justify-between rounded-xl border border-white/10 bg-white/6 px-3 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white">
           Public research site
           <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
@@ -74,6 +75,7 @@ export function SidebarNav() {
                 <TooltipTrigger asChild>
                   <Link
                     href={item.href}
+                    onClick={onNavigate}
                     aria-label={item.label}
                     className={cn(
                       'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
@@ -105,6 +107,7 @@ export function SidebarNav() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={onNavigate}
                       aria-label={item.label}
                       className={cn(
                         'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',

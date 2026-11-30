@@ -39,6 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (
       pathname === '/' ||
       pathname === '/login' ||
+      pathname === '/demo' ||
       pathname.startsWith('/insights') ||
       pathname.startsWith('/check') ||
       pathname.startsWith('/advisor') ||

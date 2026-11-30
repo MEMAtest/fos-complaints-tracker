@@ -2,11 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { PublicTrackedLink } from '@/components/analytics/public-tracked-link';
 import { BRAND_TAGLINE, RegComplaintsLockup } from '@/components/brand/regcomplaints-brand';
 
-type FooterCtaProps = {
-  workspaceHref: string;
-};
-
-export function FooterCta({ workspaceHref }: FooterCtaProps) {
+export function FooterCta() {
   return (
     <footer className="relative overflow-hidden border-t border-slate-200 bg-[#08162f] py-8 text-white md:py-10">
       <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
@@ -28,7 +24,7 @@ export function FooterCta({ workspaceHref }: FooterCtaProps) {
               <ArrowRight className="h-4 w-4" />
             </PublicTrackedLink>
             <PublicTrackedLink
-              href={workspaceHref}
+              href="/demo"
               eventName="public_cta_clicked"
               eventProps={{ source: 'homepage_footer', cta: 'workspace_demo' }}
               className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/15 md:text-sm"

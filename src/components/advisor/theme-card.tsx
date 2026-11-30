@@ -4,12 +4,11 @@ import { FOSAdvisorThemeExtract } from '@/lib/fos/types';
 
 interface ThemeCardProps {
   title: string;
-  aiNarrative: string | null;
   themes: FOSAdvisorThemeExtract[];
   variant: 'wins' | 'loses';
 }
 
-export function ThemeCard({ title, aiNarrative, themes, variant }: ThemeCardProps) {
+export function ThemeCard({ title, themes, variant }: ThemeCardProps) {
   const isWins = variant === 'wins';
   const borderColor = isWins ? 'border-emerald-200' : 'border-rose-200';
   const headerBg = isWins ? 'bg-emerald-50' : 'bg-rose-50';
@@ -23,15 +22,6 @@ export function ThemeCard({ title, aiNarrative, themes, variant }: ThemeCardProp
       </div>
 
       <div className="p-4">
-        {/* AI narrative block */}
-        {aiNarrative && (
-          <div className="mb-4 rounded-lg border border-slate-100 bg-slate-50/50 p-3">
-            <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-slate-500">AI-assisted narrative · human review required</p>
-            <div className="text-sm leading-relaxed text-slate-700 whitespace-pre-line">{aiNarrative}</div>
-          </div>
-        )}
-
-        {/* Structured themes list */}
         {themes.length > 0 ? (
           <div>
             <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-slate-500">Structured themes extracted from the brief</p>
@@ -44,9 +34,9 @@ export function ThemeCard({ title, aiNarrative, themes, variant }: ThemeCardProp
             ))}
             </ul>
           </div>
-        ) : !aiNarrative ? (
-          <p className="text-center text-sm text-slate-400">No theme data available.</p>
-        ) : null}
+        ) : (
+          <p className="text-sm text-slate-600">Open Sample Decisions to review the published reasoning for individual cases.</p>
+        )}
       </div>
     </div>
   );

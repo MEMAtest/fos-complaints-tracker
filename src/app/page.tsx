@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { absoluteUrl } from '@/lib/insights/seo';
-import { getWorkspaceEntryHref } from '@/lib/marketing/config';
 import { getHomepageSnapshot } from '@/lib/marketing/homepage-repository';
 import { AudienceSplit } from '@/components/marketing/audience-split';
 import { FooterCta } from '@/components/marketing/footer-cta';
@@ -44,7 +43,6 @@ export const metadata: Metadata = {
 
 export default async function MarketingHomepage() {
   const snapshot = await getHomepageSnapshot();
-  const workspaceHref = getWorkspaceEntryHref();
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -92,7 +90,7 @@ export default async function MarketingHomepage() {
         <PhaseGrid steps={snapshot.storySteps} />
         <AudienceSplit links={snapshot.featuredLinks} audienceCards={snapshot.audienceCards} />
       </main>
-      <FooterCta workspaceHref={workspaceHref} />
+      <FooterCta />
     </div>
   );
 }

@@ -13,6 +13,7 @@ export function CheckResultsSummary({
   firmName,
   firmRate,
   overlayScope,
+  broadenedFirm,
 }: {
   upheldRate: number;
   upholdRiskLevel: 'low' | 'medium' | 'high' | 'very_high';
@@ -21,6 +22,7 @@ export function CheckResultsSummary({
   firmName?: string | null;
   firmRate?: number | null;
   overlayScope?: 'product_root_cause' | 'product_only';
+  broadenedFirm: boolean;
 }) {
   const cards = [
     {
@@ -52,9 +54,11 @@ export function CheckResultsSummary({
       label: firmName ? `${firmName} overlay` : 'FOS overall context',
       value: `${(firmRate ?? overallUpheldRate).toFixed(1)}%`,
       helper: firmName
-        ? overlayScope === 'product_only'
-          ? 'Firm rate widened to the selected product because the root-cause slice was too thin.'
-          : 'Firm rate within the same product and root-cause context, where available.'
+        ? broadenedFirm
+          ? 'Firm rate for the full product because too few decisions match the selected root cause.'
+          : overlayScope === 'product_root_cause'
+            ? 'Firm rate for the selected product and root cause.'
+            : 'Firm rate for the selected product.'
         : 'Overall published upheld rate across the current corpus.',
       icon: Building2,
       tone: 'soft',

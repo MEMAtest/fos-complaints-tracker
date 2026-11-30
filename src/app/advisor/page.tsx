@@ -142,13 +142,14 @@ export default function AdvisorPage() {
   const risk = brief?.riskAssessment;
   const upheldDelta = risk ? risk.upheldRate - risk.overallUpheldRate : 0;
   const topDriver = brief?.rootCausePatterns?.[0];
-  const confidenceScore = useMemo(() => {
-    if (!risk) return { pct: 0, label: 'Low' };
-    if (risk.sampleSize >= 500) return { pct: 95, label: 'High' };
-    if (risk.sampleSize >= 150) return { pct: 86, label: 'High' };
-    if (risk.sampleSize >= 50) return { pct: 74, label: 'Medium' };
-    return { pct: 58, label: 'Indicative' };
-  }, [risk]);
+  const sampleSize = risk?.sampleSize ?? 0;
+  const evidenceDepth = sampleSize >= 150 ? 'High' : sampleSize >= 50 ? 'Moderate' : 'Limited';
+  const evidenceSummary = brief && risk
+    ? `Among ${formatNumber(sampleSize)} published decisions for ${brief.query.product}${brief.query.rootCause ? ` tagged ${brief.query.rootCause}` : ''}, ${formatPercent(risk.upheldRate)} were upheld.`
+    : '';
+  const driverSummary = topDriver
+    ? `${topDriver.label} is the most frequent root-cause tag in this brief, with ${formatNumber(topDriver.count)} occurrences.`
+    : '';
 
   const maxRootCauseCount = useMemo(
     () => Math.max(1, ...(brief?.rootCausePatterns?.slice(0, 6).map((r) => r.count) || [1])),
@@ -175,7 +176,7 @@ export default function AdvisorPage() {
               </div>
               {brief && (
                 <p className="text-xs text-slate-500">
-                  Data through {brief.dataThrough ? formatDate(brief.dataThrough) : 'latest sync'} · {formatNumber(brief.riskAssessment.sampleSize)} matching decisions
+                  Brief generated {formatDate(brief.generatedAt)}{brief.dataThrough ? ` · Corpus decisions through ${formatDate(brief.dataThrough)}` : ''}
                 </p>
               )}
             </div>
@@ -229,7 +230,7 @@ export default function AdvisorPage() {
                     setModal({
                       title: 'Upheld Rate vs Corpus Benchmark',
                       eyebrow: 'Executive Takeaway',
-                      body: `The upheld rate for ${brief.query.product} is ${formatPercent(risk.upheldRate)} compared with the overall published FOS benchmark of ${formatPercent(risk.overallUpheldRate)} (${upheldDelta >= 0 ? '+' : ''}${upheldDelta.toFixed(1)} pp).`,
+                      body: `The upheld rate for ${brief.query.product}${brief.query.rootCause ? ` tagged ${brief.query.rootCause}` : ''} is ${formatPercent(risk.upheldRate)} compared with the overall published FOS benchmark of ${formatPercent(risk.overallUpheldRate)} (${upheldDelta >= 0 ? '+' : ''}${upheldDelta.toFixed(1)} pp).`,
                     })
                   }
                   className={cn(
@@ -272,9 +273,7 @@ export default function AdvisorPage() {
                     setModal({
                       title: 'Primary Complaint Driver',
                       eyebrow: 'Key Root Cause',
-                      body: topDriver
-                        ? `"${topDriver.label}" is the most frequent root cause in this slice (${formatNumber(topDriver.count)} cases, ${formatPercent(topDriver.upheldRate)} upheld).`
-                        : 'Root cause drivers are distributed across multiple categories.',
+                      body: driverSummary || 'Root-cause tags are unavailable for this brief.',
                     })
                   }
                   className="flex items-center gap-2.5 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-2 text-left transition hover:shadow-sm"
@@ -285,7 +284,7 @@ export default function AdvisorPage() {
                       {topDriver ? `Driver: ${topDriver.label}` : 'Multiple drivers'}
                     </p>
                     <p className="truncate text-[11px] text-slate-600">
-                      {topDriver ? `${formatNumber(topDriver.count)} cases · ${formatPercent(topDriver.upheldRate)} upheld` : 'Click for summary'}
+                      {topDriver ? `${formatNumber(topDriver.count)} tags · ${formatPercent(topDriver.upheldRate)} upheld` : 'Click for summary'}
                     </p>
                   </div>
                 </button>
@@ -360,9 +359,9 @@ export default function AdvisorPage() {
                   type="button"
                   onClick={() =>
                     setModal({
-                      title: 'Evidence Depth Score',
-                      eyebrow: 'Statistical Confidence',
-                      body: `Confidence score (${confidenceScore.pct}% · ${confidenceScore.label}) reflects the published sample size (${formatNumber(risk.sampleSize)} decisions) available for this slice.`,
+                      title: 'Evidence depth',
+                      eyebrow: 'Published decision sample',
+                      body: `${evidenceDepth} evidence depth reflects the ${formatNumber(sampleSize)} published decisions in this brief. The band uses sample size alone.`,
                     })
                   }
                   className="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[#0f1f4f]/30 hover:shadow-md"
@@ -371,9 +370,9 @@ export default function AdvisorPage() {
                     <Scale className="h-3.5 w-3.5 text-violet-700" aria-hidden="true" />
                     Evidence depth
                   </div>
-                  <p className="mt-2 text-2xl font-bold tabular-nums text-[#08162f]">{confidenceScore.pct}%</p>
+                  <p className="mt-2 text-2xl font-bold tabular-nums text-[#08162f]">{evidenceDepth}</p>
                   <span className="mt-2 inline-block rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700">
-                    {confidenceScore.label} sample
+                    {formatNumber(sampleSize)} decisions
                   </span>
                 </button>
 
@@ -455,30 +454,26 @@ export default function AdvisorPage() {
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#08162f]">
                       <Sparkles className="h-4 w-4 text-violet-700" aria-hidden="true" />
-                      Recommendation
+                      Evidence summary
                     </h2>
                     <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700">
                       {risk.upholdRiskLevel.replace('_', ' ')} priority
                     </span>
                   </div>
                   <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600">
-                    {brief.aiExecutiveSummary || `Focus review controls on ${topDriver?.label || 'core complaint drivers'} and align pre-referral evidence with published FOS reasoning.`}
+                    {evidenceSummary} {driverSummary}
                   </p>
-                  {brief.aiExecutiveSummary && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setModal({
-                          title: 'Executive Narrative & Guidance',
-                          eyebrow: 'Advisor Brief',
-                          body: [brief.aiExecutiveSummary, brief.aiGuidance].filter(Boolean).join('\n\n'),
-                        })
-                      }
-                      className="mt-2.5 text-xs font-semibold text-violet-700 hover:text-violet-900"
-                    >
-                      Read full narrative →
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setModal({
+                      title: 'Evidence summary',
+                      eyebrow: 'Advisor brief',
+                      body: [evidenceSummary, driverSummary].filter(Boolean).join('\n\n'),
+                    })}
+                    className="mt-2.5 text-xs font-semibold text-violet-700 hover:text-violet-900"
+                  >
+                    Read evidence summary →
+                  </button>
                 </article>
 
                 <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -525,7 +520,7 @@ export default function AdvisorPage() {
                       [
                         { key: 'decisions', label: `Sample Decisions (${brief.sampleCases.length})` },
                         { key: 'signals', label: 'Precedents & Win/Lose Signals' },
-                        { key: 'narrative', label: 'Compliance Narrative' },
+                        { key: 'narrative', label: 'Evidence Summary' },
                         { key: 'actions', label: `Full Checklist (${brief.recommendedActions.length})` },
                       ] as const
                     ).map((t) => (
@@ -562,13 +557,11 @@ export default function AdvisorPage() {
                       <div className="grid gap-4">
                         <ThemeCard
                           title="Why firms succeeded (not upheld)"
-                          aiNarrative={brief.aiWhatWins}
                           themes={brief.whatWins}
                           variant="wins"
                         />
                         <ThemeCard
                           title="Why complainants succeeded (upheld)"
-                          aiNarrative={brief.aiWhatLoses}
                           themes={brief.whatLoses}
                           variant="loses"
                         />
@@ -578,21 +571,9 @@ export default function AdvisorPage() {
 
                   {bottomTab === 'narrative' && (
                     <div className="space-y-3 text-sm leading-6 text-slate-700">
-                      {brief.aiExecutiveSummary && (
-                        <div>
-                          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Executive Summary</h3>
-                          <p className="mt-1 whitespace-pre-line">{brief.aiExecutiveSummary}</p>
-                        </div>
-                      )}
-                      {brief.aiGuidance && (
-                        <div className="rounded-xl border-l-4 border-[#0f1f4f] bg-slate-50 p-4">
-                          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0f1f4f]">Compliance Guidance (Human review required)</h3>
-                          <p className="mt-1.5 whitespace-pre-line text-xs leading-6 text-slate-700">{brief.aiGuidance}</p>
-                        </div>
-                      )}
-                      {!brief.aiExecutiveSummary && !brief.aiGuidance && (
-                        <p className="text-xs text-slate-500">No AI narrative is attached to this slice yet. Use the Sample Decisions and Precedents tabs for source-backed evidence.</p>
-                      )}
+                      <p>{evidenceSummary}</p>
+                      {driverSummary && <p>{driverSummary} Root-cause tags can overlap across decisions.</p>}
+                      <p className="text-xs text-slate-500">Open Sample Decisions or Precedents &amp; Win/Lose Signals to review the evidence behind this brief.</p>
                     </div>
                   )}
 

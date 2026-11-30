@@ -455,7 +455,7 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
                 }}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0f1f4f] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#08162f]"
               >
-                Book a personalised demo
+                Request a demo by email
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <button
@@ -1194,7 +1194,7 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
               Founding Customer Programme
             </p>
             <h1 id={demoTitleId} className="mt-1 text-xl font-semibold">
-              Book a Claims Intelligence Walkthrough
+              Request a claims intelligence walkthrough
             </h1>
           </div>
           <button
@@ -1209,11 +1209,15 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
 
         <form
           className="space-y-3.5 p-6"
+          onChange={() => setDemoSubmitted(false)}
           onSubmit={(e) => {
             e.preventDefault();
             setDemoSubmitted(true);
           }}
         >
+          <p className="text-sm leading-6 text-slate-700">
+            Prepare an email with your details, then send it from your email app to request a walkthrough.
+          </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="cmc-demo-name" className="block text-xs font-semibold text-slate-800">
@@ -1303,7 +1307,7 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
             type="submit"
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0f1f4f] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#08162f]"
           >
-            Prepare walkthrough brief
+            Prepare walkthrough email
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
 
@@ -1315,10 +1319,10 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
               <div>
                 <p className="font-semibold">
-                  Walkthrough brief prepared for {demoName || 'your team'} ({demoCompany || demoRole} · {demoVolume}/mo).
+                  Email draft ready for {demoName || 'your team'} ({demoCompany || demoRole} · {demoVolume}/mo).
                 </p>
                 <p className="mt-1 text-emerald-900/80">
-                  Email{' '}
+                  Open your email app and send the request to{' '}
                   <a
                     href={`mailto:contact@memaconsultants.com?subject=${encodeURIComponent(`RegComplaints CMC & Claims Handling Demo — ${demoCompany || demoRole}`)}&body=${encodeURIComponent(`Name: ${demoName}\nFirm: ${demoCompany}\nRole: ${demoRole}\nMonthly volume: ${demoVolume}\nEmail: ${demoEmail}`)}`}
                     className="font-semibold underline"
@@ -1384,7 +1388,7 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
                       ? 'Open 7-point FCA & CMCOB self-check'
                       : detailModal.switchToModal === 'calculator'
                         ? 'Open FOS fee calculator'
-                        : 'Book a personalised walkthrough'}
+                        : 'Request a walkthrough by email'}
                   </button>
                 ) : (
                   <span />

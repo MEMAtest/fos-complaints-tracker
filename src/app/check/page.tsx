@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { absoluteUrl } from '@/lib/insights/seo';
-import { getInsightsLandingData } from '@/lib/insights/repository';
+import { getInsightsLandingData, getPublishedFirmInsights, getPublishedProductInsights } from '@/lib/insights/repository';
 import { MarketingHeader } from '@/components/marketing/marketing-header';
 import { CheckEstimatorPage } from './check-estimator-page';
 
@@ -35,7 +35,11 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckPage() {
-  const landing = await getInsightsLandingData();
+  const [landing, firms, products] = await Promise.all([
+    getInsightsLandingData(),
+    getPublishedFirmInsights(),
+    getPublishedProductInsights(),
+  ]);
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -73,7 +77,8 @@ export default async function CheckPage() {
             publishedDecisions: landing.metrics[0]?.value || 'Live',
             upheldRate: landing.metrics[2]?.value || 'Live',
             latestYear: landing.metrics[3]?.value || 'Current',
-            featuredLinks: landing.featured.slice(0, 3).map((item) => ({ title: item.title, href: item.href })),
+            firms: firms.map(({ entityKey, href }) => ({ name: entityKey, href })),
+            products: products.map(({ entityKey, href }) => ({ name: entityKey, href })),
           }}
         />
       </main>

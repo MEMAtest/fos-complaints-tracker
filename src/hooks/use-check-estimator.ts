@@ -7,9 +7,15 @@ import type { EstimatorFirmOverlay } from '@/lib/fos/advisor-repository';
 
 const ESTIMATOR_TIMEOUT_MS = 30_000;
 
+type Estimate = {
+  brief: FOSAdvisorBrief;
+  firmOverlay: EstimatorFirmOverlay | null;
+  requestedRootCause?: string;
+  requestedFirm?: string;
+};
+
 export function useCheckEstimator() {
-  const [brief, setBrief] = useState<FOSAdvisorBrief | null>(null);
-  const [firmOverlay, setFirmOverlay] = useState<EstimatorFirmOverlay | null>(null);
+  const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<{ products: string[]; rootCauses: string[] } | null>(null);
@@ -33,6 +39,14 @@ export function useCheckEstimator() {
     }
   }, []);
 
+  const clearEstimate = useCallback(() => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setLoading(false);
+    setEstimate(null);
+    setError(null);
+  }, []);
+
   const fetchEstimate = useCallback(async (product: string, rootCause?: string, firm?: string) => {
     requestRef.current?.abort();
     const controller = new AbortController();
@@ -46,8 +60,7 @@ export function useCheckEstimator() {
 
     setLoading(true);
     setError(null);
-    setBrief(null);
-    setFirmOverlay(null);
+    setEstimate(null);
 
     try {
       const advisorParams = new URLSearchParams({ product });
@@ -66,6 +79,8 @@ export function useCheckEstimator() {
         advisorPayload = null;
       }
 
+      if (controller.signal.aborted) throw controller.signal.reason;
+
       if (!advisorRes.ok || !advisorPayload?.success || !advisorPayload.data) {
         if (advisorRes.status === 404) {
           setError('Not enough historical data for this combination. Try selecting just the product.');
@@ -78,10 +93,15 @@ export function useCheckEstimator() {
         );
       }
 
-      setBrief(advisorPayload.data);
-      setFirmOverlay((advisorPayload.firmOverlay as EstimatorFirmOverlay | null | undefined) ?? null);
+      setEstimate({
+        brief: advisorPayload.data,
+        firmOverlay: advisorPayload.firmOverlay ?? null,
+        requestedRootCause: rootCause,
+        requestedFirm: firm,
+      });
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
+      if (requestRef.current !== controller) return;
+      if (controller.signal.aborted) {
         if (timedOut) setError(`Request timed out after ${Math.round(ESTIMATOR_TIMEOUT_MS / 1000)}s.`);
         return;
       }
@@ -101,5 +121,5 @@ export function useCheckEstimator() {
 
   useEffect(() => () => { requestRef.current?.abort(); }, []);
 
-  return { brief, firmOverlay, loading, error, options, optionsLoading, fetchEstimate, fetchOptions };
+  return { estimate, loading, error, options, optionsLoading, fetchEstimate, clearEstimate };
 }

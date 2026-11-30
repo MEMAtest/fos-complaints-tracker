@@ -61,7 +61,7 @@ export default function CmcLandingPage() {
       <main>
         <CmcLandingClient workspaceHref={workspaceHref} />
       </main>
-      <FooterCta workspaceHref={workspaceHref} />
+      <FooterCta />
     </div>
   );
 }

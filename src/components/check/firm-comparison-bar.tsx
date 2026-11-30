@@ -5,10 +5,11 @@ interface FirmComparisonBarProps {
   firmRate: number;
   productRate: number;
   overallRate: number;
+  benchmarkRootCause?: string | null;
   sourceScope?: 'product_root_cause' | 'product_only';
 }
 
-export function FirmComparisonBar({ firmName, firmRate, productRate, overallRate, sourceScope = 'product_only' }: FirmComparisonBarProps) {
+export function FirmComparisonBar({ firmName, firmRate, productRate, overallRate, benchmarkRootCause, sourceScope = 'product_only' }: FirmComparisonBarProps) {
   const bars: { label: string; rate: number; color: string; helper: string }[] = [
     {
       label: firmName,
@@ -17,9 +18,9 @@ export function FirmComparisonBar({ firmName, firmRate, productRate, overallRate
       helper:
         sourceScope === 'product_root_cause'
           ? 'Firm-specific rate in the selected product and root-cause slice'
-          : 'Firm-specific rate in the wider product slice',
+          : 'Firm-specific rate for all root causes in this product',
     },
-    { label: 'Selected product', rate: productRate, color: '#7c3aed', helper: 'Comparable product context across all firms' },
+    { label: 'All firms', rate: productRate, color: '#7c3aed', helper: benchmarkRootCause ? `Selected product and root cause · ${benchmarkRootCause}` : 'All root causes in the selected product' },
     { label: 'FOS overall average', rate: overallRate, color: '#f59e0b', helper: 'Published corpus-wide context' },
   ];
 
