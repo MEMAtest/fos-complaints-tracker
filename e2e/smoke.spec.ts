@@ -1,12 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-test.describe.configure({ mode: 'serial' });
-
 test.describe('Smoke tests - pages load', () => {
   test('Homepage loads with marketing hero', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Make defensible complaint decisions');
-    await expect(page.getByRole('main').getByRole('link', { name: /start analysis/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Public FOS intelligence');
+    await expect(page.getByRole('main').getByRole('link', { name: /explore the data/i }).first()).toBeVisible();
   });
 
   test('Workspace dashboard loads with KPI cards', async ({ page }) => {
@@ -27,7 +25,7 @@ test.describe('Smoke tests - pages load', () => {
 
   test('Comparison page loads with firm selectors', async ({ page }) => {
     await page.goto('/comparison');
-    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toContainText('Firm Comparison');
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(/^Firm Comparison$|.+ vs .+/i);
     await expect(page.getByRole('button', { name: /add firm/i })).toBeVisible();
   });
 });
@@ -51,7 +49,7 @@ test.describe('Smoke tests - sidebar navigation', () => {
     // Navigate to Comparison
     await nav.getByRole('link', { name: /^Firm Comparison$/i }).click();
     await expect(page).toHaveURL(/\/comparison(\?.*)?$/);
-    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toContainText('Firm Comparison');
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(/^Firm Comparison$|.+ vs .+/i);
 
     // Public comparison uses the marketing shell; return through its distinct management-platform link.
     await page.getByRole('banner').getByRole('link', { name: /Management platform/i }).click();
@@ -97,6 +95,17 @@ test.describe('Smoke tests - API routes', () => {
     const body = await res.json();
     expect(body.success).toBe(false);
     expect(body.error).toContain('firmA');
+  });
+
+  test('Firm comparison keeps requested order across cached responses', async ({ request }) => {
+    const firms = ['Barclays Bank UK PLC', 'Lloyds Bank PLC'];
+    for (const order of [firms, [...firms].reverse(), firms]) {
+      const params = new URLSearchParams(order.map((firm) => ['firm', firm]));
+      const response = await request.get(`/api/fos/comparison?${params}`);
+      expect(response.status()).toBe(200);
+      const result = await response.json();
+      expect(result.data.firms.map((firm: { name: string }) => firm.name)).toEqual(order);
+    }
   });
 
   test('POST /api/fos/export returns 400 for invalid body', async ({ request }) => {
