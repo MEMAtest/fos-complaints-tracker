@@ -70,10 +70,11 @@ export function ThemeRadar({ firms, height = 220 }: ThemeRadarProps) {
           <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(v: number) => `${v}%`} />
           <YAxis type="category" dataKey="product" width={110} tick={{ fontSize: 10, fill: '#475569' }} />
           <Tooltip
+            itemSorter={(item) => firms.findIndex((firm) => firm.name === item.name)}
             formatter={(value: unknown) => formatPercent(Number(value))}
             contentStyle={{ borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '12px' }}
           />
-          <Legend wrapperStyle={{ fontSize: '11px' }} iconType="circle" />
+          <Legend itemSorter={(item) => firms.findIndex((firm) => firm.name === item.value)} wrapperStyle={{ fontSize: '11px' }} iconType="circle" />
           {firms.map((firm, i) => (
             <Bar key={firm.name} dataKey={firm.name} fill={FIRM_COLORS[i % FIRM_COLORS.length]} radius={[0, 4, 4, 0]} maxBarSize={20} />
           ))}
@@ -94,6 +95,7 @@ export function ThemeRadar({ firms, height = 220 }: ThemeRadarProps) {
           tickFormatter={(value: number) => `${value}%`}
         />
         <Tooltip
+          itemSorter={(item) => firms.findIndex((firm) => firm.name === item.name)}
           formatter={(value: unknown) => formatPercent(Number(value))}
           contentStyle={{
             borderRadius: '10px',
@@ -102,7 +104,7 @@ export function ThemeRadar({ firms, height = 220 }: ThemeRadarProps) {
             boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
           }}
         />
-        <Legend wrapperStyle={{ fontSize: '11px' }} iconType="circle" />
+        <Legend itemSorter={(item) => firms.findIndex((firm) => firm.name === item.value)} wrapperStyle={{ fontSize: '11px' }} iconType="circle" />
         {firms.map((firm, i) => (
           <Radar
             key={firm.name}

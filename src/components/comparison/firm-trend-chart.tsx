@@ -57,6 +57,7 @@ export function FirmTrendChart({ firms, height = 220 }: FirmTrendChartProps) {
           tickLine={false}
         />
         <Tooltip
+          itemSorter={(item) => firms.findIndex((firm) => firm.name === item.name)}
           formatter={(value: unknown) => (value == null ? '—' : formatPercent(Number(value)))}
           contentStyle={{
             borderRadius: '10px',
@@ -65,7 +66,7 @@ export function FirmTrendChart({ firms, height = 220 }: FirmTrendChartProps) {
             boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
           }}
         />
-        <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }} iconType="circle" />
+        <Legend itemSorter={(item) => firms.findIndex((firm) => firm.name === item.value)} wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }} iconType="circle" />
         {firms.map((firm, i) => (
           <Line
             key={firm.name}
