@@ -38,6 +38,20 @@ export async function buildBoardPackPdf(data: BoardPackData): Promise<Uint8Array
   pages.push(concentration);
   drawConcentrationPage(concentration, data, regular, bold);
 
+  if (data.sections.some((section) => section.key === 'comparison' && section.status === 'included')) {
+    const comparison = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    pages.push(comparison);
+    drawPageTitle(comparison, 'Firm comparison', 'Two firms with the most published decisions in the selected scope.', regular, bold);
+    data.topFirms.slice(0, 2).forEach((firm, index) => {
+      const x = MARGIN + index * 394;
+      drawRoundedPanel(comparison, x, 240, 366, 250, theme.panel, theme.border);
+      drawWrappedText(comparison, firm.firm, x + 18, 459, 330, 15, bold, theme.ink, 19);
+      drawMetricCard(comparison, x + 18, 338, 330, 66, 'Published decisions', formatNumber(firm.total), theme.navy, regular, bold);
+      drawMetricCard(comparison, x + 18, 254, 158, 66, 'Upheld rate', `${firm.upheldRate.toFixed(1)}%`, theme.blue, regular, bold);
+      drawMetricCard(comparison, x + 190, 254, 158, 66, 'Not upheld rate', `${firm.notUpheldRate.toFixed(1)}%`, theme.teal, regular, bold);
+    });
+  }
+
   if (data.sections.some((section) => section.key === 'appendix' && section.status === 'included')) {
     const appendix = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
     pages.push(appendix);
@@ -147,8 +161,9 @@ function drawSummaryPage(page: PDFPage, data: BoardPackData, regular: PDFFont, b
 }
 
 function drawConcentrationPage(page: PDFPage, data: BoardPackData, regular: PDFFont, bold: PDFFont) {
+  const showRootCauses = data.sections.some((section) => section.key === 'root_causes' && section.status === 'included');
   page.drawRectangle({ x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, color: theme.white });
-  drawPageTitle(page, 'Concentration and Root-Cause View', 'Where volume, uphold rates, and complaint themes are clustering.', regular, bold);
+  drawPageTitle(page, 'Firm and product concentration', 'Where published decisions and upheld outcomes are concentrated.', regular, bold);
 
   drawRoundedPanel(page, MARGIN, 184, 356, 318, theme.panel, theme.border);
   drawRoundedPanel(page, 444, 184, 356, 318, theme.panel, theme.border);
@@ -167,6 +182,7 @@ function drawConcentrationPage(page: PDFPage, data: BoardPackData, regular: PDFF
     productY -= 46;
   });
 
+  if (!showRootCauses) return;
   drawRoundedPanel(page, MARGIN, 54, PAGE_WIDTH - MARGIN * 2, 104, theme.panelWarm, theme.border);
   page.drawText('Root-cause and governance note', { x: MARGIN + 18, y: 130, size: 12, font: bold, color: theme.ink });
   const rootCauseText = data.topRootCauses.length > 0

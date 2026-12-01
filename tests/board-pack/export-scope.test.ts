@@ -39,17 +39,24 @@ function report(showOperations: boolean): BoardPackData {
       openActions: 2,
       overdueActions: 1,
     },
-    topFirms: [],
+    topFirms: [
+      { firm: 'Test firm A', total: 7, upheldRate: 30, notUpheldRate: 60 },
+      { firm: 'Test firm B', total: 3, upheldRate: 25, notUpheldRate: 50 },
+    ],
     topProducts: [],
-    topRootCauses: [],
+    topRootCauses: [{ label: 'Test root cause', count: 3 }],
     trends: [{ year: 2025, total: 10, upheld: 3, notUpheld: 6 }],
     boardNotes: { executiveSummaryNote: null, boardFocusNote: null, actionSummaryNote: null },
     appendix: { recentLetters: [], recentEvidence: [], recentActions: [], overdueComplaints: [], lateReferralText: '' },
-    sections: [{ key: 'operations', title: 'Operational complaints health', status: showOperations ? 'included' : 'excluded' }],
+    sections: [
+      { key: 'operations', title: 'Operational complaints health', status: showOperations ? 'included' : 'excluded' },
+      { key: 'comparison', title: 'Firm comparison', status: showOperations ? 'included' : 'excluded' },
+      { key: 'root_causes', title: 'Root causes and precedents', status: showOperations ? 'included' : 'excluded' },
+    ],
   };
 }
 
-test('PDF and PowerPoint honour the operational complaints section checkbox', async () => {
+test('PDF and PowerPoint honour the optional operational, comparison and root cause sections', async () => {
   for (const showOperations of [true, false]) {
     const data = report(showOperations);
     const [pdf, deck] = await Promise.all([buildBoardPackPdf(data), buildBoardPackPptx(data)]);
@@ -63,6 +70,8 @@ test('PDF and PowerPoint honour the operational complaints section checkbox', as
       assert.equal(document.includes('Operational posture'), showOperations);
       assert.equal(document.includes('15,230'), showOperations);
       assert.equal(document.includes('15,229'), showOperations);
+      assert.equal(document.includes('Two firms with the most published decisions'), showOperations);
+      assert.equal(document.includes('Test root cause'), showOperations);
     }
   }
 });

@@ -79,12 +79,12 @@ export async function GET(request: NextRequest) {
     }
 
     pruneCache();
-    // Normalize cache key by sorting firm names to avoid order-sensitive misses
+    // The snapshot follows the requested firm order, including on a cache hit.
     const normalizedParams = new URLSearchParams(request.nextUrl.searchParams);
     normalizedParams.delete('firm');
     normalizedParams.delete('firmA');
     normalizedParams.delete('firmB');
-    [...firmNames].sort().forEach((f) => normalizedParams.append('firm', f));
+    firmNames.forEach((f) => normalizedParams.append('firm', f));
     const cacheKey = normalizedParams.toString();
     const cached = cache.get(cacheKey);
 

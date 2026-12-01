@@ -84,10 +84,13 @@ export default function ComparisonPage() {
   const [selectedFirms, setSelectedFirms] = useState<string[]>([]);
   const [didAutoSeed, setDidAutoSeed] = useState(false);
   const [availableYears, setAvailableYears] = useState<number[]>([]);
-  const [snapshot, setSnapshot] = useState<FOSComparisonSnapshot | null>(null);
+  const [result, setResult] = useState<{
+    query: string;
+    snapshot: FOSComparisonSnapshot;
+    meta: { cached: boolean; queryMs: number } | null;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [meta, setMeta] = useState<{ cached: boolean; queryMs: number } | null>(null);
   const [showYearFilters, setShowYearFilters] = useState(false);
   const [detailModal, setDetailModal] = useState<DetailModalState>(null);
 
@@ -98,6 +101,14 @@ export default function ComparisonPage() {
 
   const closeDetailModal = useCallback(() => setDetailModal(null), []);
   const detailDialogRef = useComparisonDialog(detailModal !== null, closeDetailModal);
+  const comparisonParams = buildQueryParams(filters);
+  comparisonParams.delete('firm');
+  selectedFirms.forEach((name) => comparisonParams.append('firm', name));
+  const comparisonQuery = comparisonParams.toString();
+  const hasEnoughFirms = selectedFirms.length >= 2;
+  const currentResult = result?.query === comparisonQuery ? result : null;
+  const snapshot = currentResult?.snapshot ?? null;
+  const meta = currentResult?.meta ?? null;
 
   useEffect(() => {
     if (!initialized) return;
@@ -162,8 +173,8 @@ export default function ComparisonPage() {
     };
   }, [filters, firmQuery, initialized, didAutoSeed, selectedFirms.length]);
 
-  const fetchComparison = useCallback(async (firmNames: string[]) => {
-    if (firmNames.length < 2) return;
+  const fetchComparison = useCallback(async () => {
+    if (!hasEnoughFirms) return;
 
     requestRef.current?.abort();
     const controller = new AbortController();
@@ -177,24 +188,20 @@ export default function ComparisonPage() {
     progressRef.current.startTracking();
 
     try {
-      const params = buildQueryParams(filters);
-      params.delete('firm');
-      for (const name of firmNames) params.append('firm', name);
-
-      const response = await fetch(`/api/fos/comparison?${params.toString()}`, {
+      const response = await fetch(`/api/fos/comparison?${comparisonQuery}`, {
         signal: controller.signal,
       });
 
       let payload: { success: boolean; data?: FOSComparisonSnapshot; meta?: { cached: boolean; queryMs: number }; error?: string } | null = null;
       try { payload = await response.json(); } catch { payload = null; }
+      controller.signal.throwIfAborted();
 
       if (!response.ok || !payload?.success || !payload.data) {
         throw new Error(payload?.error || `Comparison request failed (${response.status}).`);
       }
 
       progressRef.current.recordDuration(Date.now() - startedAt);
-      setSnapshot(payload.data);
-      setMeta(payload.meta || null);
+      setResult({ query: comparisonQuery, snapshot: payload.data, meta: payload.meta || null });
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         if (timedOut) setError(`Comparison query timed out after ${Math.round(COMPARISON_TIMEOUT_MS / 1000)}s. Try different firms.`);
@@ -209,19 +216,19 @@ export default function ComparisonPage() {
         progressRef.current.stopTracking();
       }
     }
-  }, [filters]);
+  }, [comparisonQuery, hasEnoughFirms]);
 
   useEffect(() => {
-    if (!initialized || selectedFirms.length < 2) {
-      setSnapshot(null);
+    if (!initialized || !hasEnoughFirms) {
+      requestRef.current?.abort();
+      setResult(null);
       return;
     }
-    void fetchComparison(selectedFirms);
-  }, [selectedFirms, initialized, fetchComparison]);
+    void fetchComparison();
+  }, [hasEnoughFirms, initialized, fetchComparison]);
 
   useEffect(() => () => { requestRef.current?.abort(); }, []);
 
-  const hasEnoughFirms = selectedFirms.length >= 2;
   const f0 = snapshot?.firms[0];
   const f1 = snapshot?.firms[1];
 
@@ -318,7 +325,7 @@ export default function ComparisonPage() {
             <span>{error}</span>
             <button
               type="button"
-              onClick={() => void fetchComparison(selectedFirms)}
+              onClick={() => void fetchComparison()}
               className="rounded-full border border-rose-300 bg-white px-3 py-1 text-xs font-semibold text-rose-700 hover:border-rose-400"
             >
               Retry now

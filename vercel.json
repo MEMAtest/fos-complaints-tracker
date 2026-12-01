@@ -1,5 +1,5 @@
 {
-  "regions": ["arn1"],
+  "regions": ["lhr1"],
   "crons": [
     {
       "path": "/api/fos/keepalive",

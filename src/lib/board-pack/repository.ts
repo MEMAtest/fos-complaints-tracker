@@ -14,8 +14,8 @@ const BOARD_PACK_TEMPLATES: Array<{ key: BoardPackTemplateKey; label: string; de
 export async function getBoardPackPreview(input: Partial<BoardPackRequest>): Promise<BoardPackPreview> {
   const effectiveInput = resolveBoardPackInput(input);
   const filters = filtersFromBoardPackInput(effectiveInput);
-  const sections = buildBoardPackSections(effectiveInput);
   const dashboard = await getDashboardSnapshot(filters, { includeCases: false });
+  const sections = buildBoardPackSections(effectiveInput, dashboard.firms.length);
   const complaintSummary = effectiveInput.includeOperationalComplaints === false ? null
     : await getComplaintOperationsSummary(filters.decisionDateFrom || null, filters.decisionDateTo || null);
   const recentRuns = await listBoardPackRuns(8);
@@ -61,8 +61,8 @@ export async function getBoardPackPreview(input: Partial<BoardPackRequest>): Pro
 export async function buildBoardPackData(input: BoardPackRequest): Promise<BoardPackData> {
   const effectiveInput = resolveBoardPackInput(input);
   const filters = filtersFromBoardPackInput(effectiveInput);
-  const sections = buildBoardPackSections(effectiveInput);
   const dashboard = await getDashboardSnapshot(filters, { includeCases: false });
+  const sections = buildBoardPackSections(effectiveInput, dashboard.firms.length);
   const rootCauseSnapshot = effectiveInput.includeRootCauseDeepDive ? await getRootCauseSnapshot(filters) : null;
   const complaintSummary = effectiveInput.includeOperationalComplaints === false ? null
     : await getComplaintOperationsSummary(filters.decisionDateFrom || null, filters.decisionDateTo || null);
@@ -83,8 +83,8 @@ export async function buildBoardPackData(input: BoardPackRequest): Promise<Board
     upheldRate: product.upheldRate,
   }));
 
-  const topRootCauses = (rootCauseSnapshot?.frequency ?? dashboard.rootCauses)
-    .slice(0, effectiveInput.includeRootCauseDeepDive ? 8 : 4)
+  const topRootCauses = (rootCauseSnapshot?.frequency ?? [])
+    .slice(0, 8)
     .map((row) => ({ label: row.label, count: row.count }));
 
   const trends = dashboard.trends.map((trend) => ({
@@ -146,7 +146,7 @@ export function getBoardPackTemplates() {
   return BOARD_PACK_TEMPLATES;
 }
 
-export function buildBoardPackSections(input: Partial<BoardPackRequest>): BoardPackSection[] {
+export function buildBoardPackSections(input: Partial<BoardPackRequest>, firmCount: number): BoardPackSection[] {
   return [
     { key: 'cover', title: 'Cover & scope', status: 'included' },
     { key: 'executive_summary', title: 'Executive summary', status: 'included' },
@@ -154,7 +154,7 @@ export function buildBoardPackSections(input: Partial<BoardPackRequest>): BoardP
     { key: 'root_causes', title: 'Root causes and precedents', status: input.includeRootCauseDeepDive === false ? 'excluded' : 'included' },
     { key: 'concentration', title: 'Firm and product concentration', status: 'included' },
     { key: 'operations', title: 'Operational complaints health', status: input.includeOperationalComplaints === false ? 'excluded' : 'included' },
-    { key: 'comparison', title: 'Comparison section', status: input.includeComparison ? 'included' : 'excluded' },
+    { key: 'comparison', title: 'Firm comparison', status: input.includeComparison && firmCount > 1 ? 'included' : 'excluded' },
     { key: 'actions', title: 'Management actions', status: 'included' },
     { key: 'appendix', title: 'Appendix', status: input.includeAppendix === false ? 'excluded' : 'included' },
   ];

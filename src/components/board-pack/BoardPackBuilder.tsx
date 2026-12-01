@@ -210,6 +210,7 @@ export function BoardPackBuilder() {
             <Field label="Title" wide value={form.title} onChange={(value) => setForm((current) => ({ ...current, title: value }))} />
             <Field label="Date from" type="date" value={form.dateFrom} onChange={(value) => setForm((current) => ({ ...current, dateFrom: value }))} />
             <Field label="Date to" type="date" value={form.dateTo} onChange={(value) => setForm((current) => ({ ...current, dateTo: value }))} />
+            <p className="text-xs text-slate-600 sm:col-span-2">Published decisions use the decision date. Workspace complaints use the date received.</p>
             <ScopeSelect label="Firms" values={form.firms} options={preview?.scopeOptions.firms || []} onChange={(firms) => setForm((current) => ({ ...current, firms }))} />
             <ScopeSelect label="Products" values={form.products} options={preview?.scopeOptions.products || []} onChange={(products) => setForm((current) => ({ ...current, products }))} />
             <ScopeSelect label="Outcomes" values={form.outcomes} options={preview?.scopeOptions.outcomes || ['upheld', 'not_upheld', 'partially_upheld', 'settled', 'not_settled', 'unknown']} onChange={(outcomes) => setForm((current) => ({ ...current, outcomes }))} />
@@ -241,7 +242,7 @@ export function BoardPackBuilder() {
                   <textarea rows={2} value={form.actionSummaryNote || ''} onChange={(event) => setForm((current) => ({ ...current, actionSummaryNote: event.target.value }))} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
                 </label>
                 <Toggle label="Include operational complaints section" checked={form.includeOperationalComplaints} onChange={(checked) => setForm((current) => ({ ...current, includeOperationalComplaints: checked }))} />
-                <Toggle label="Include comparison section" checked={form.includeComparison} onChange={(checked) => setForm((current) => ({ ...current, includeComparison: checked }))} />
+                <Toggle label="Compare the two firms with most decisions in scope" checked={form.includeComparison} onChange={(checked) => setForm((current) => ({ ...current, includeComparison: checked }))} />
                 <Toggle label="Include root-cause deep dive" checked={form.includeRootCauseDeepDive} onChange={(checked) => setForm((current) => ({ ...current, includeRootCauseDeepDive: checked }))} />
                 <Toggle label="Include appendix" checked={form.includeAppendix} onChange={(checked) => setForm((current) => ({ ...current, includeAppendix: checked }))} />
               </div>

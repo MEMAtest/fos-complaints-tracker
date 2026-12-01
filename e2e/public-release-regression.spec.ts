@@ -4,6 +4,17 @@ const FIXTURE_PRODUCT = 'Banking and Payments';
 const FIXTURE_FIRM = 'Barclays Bank UK PLC';
 const FIXTURE_ROOT_CAUSE = 'Delay in claim handling';
 
+test('firm comparison keeps requested order across cached responses', async ({ request }) => {
+  const firms = [FIXTURE_FIRM, 'Lloyds Bank PLC'];
+  for (const order of [firms, [...firms].reverse(), firms]) {
+    const params = new URLSearchParams(order.map((firm) => ['firm', firm]));
+    const response = await request.get(`/api/fos/comparison?${params}`);
+    expect(response.status()).toBe(200);
+    const result = await response.json();
+    expect(result.data.firms.map((firm: { name: string }) => firm.name)).toEqual(order);
+  }
+});
+
 test('public analytics surfaces agree on the fixture-backed product and firm slice', async ({ request }) => {
   const params = new URLSearchParams({
     product: FIXTURE_PRODUCT,

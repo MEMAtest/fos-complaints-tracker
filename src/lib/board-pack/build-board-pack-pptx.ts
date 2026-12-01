@@ -179,7 +179,7 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
 
   const concentration = pptx.addSlide();
   drawSlideBase(concentration);
-  addTitle(concentration, 'Concentration and Root-Cause View', 'Which firms, products, and themes are driving exposure.');
+  addTitle(concentration, 'Firm and product concentration', 'Where published decisions and upheld outcomes are concentrated.');
   addPanel(concentration, 0.7, 1.25, 5.95, 3.15, 'Top firms', palette.panel, palette.border);
   addPanel(concentration, 6.95, 1.25, 5.65, 3.15, 'Top products', palette.panel, palette.border);
   data.topFirms.slice(0, 6).forEach((item, index) => {
@@ -188,14 +188,30 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
   data.topProducts.slice(0, 6).forEach((item, index) => {
     addListItem(concentration, 7.2, 1.62 + index * 0.44, 5.15, item.product, `${formatNumber(item.total)} cases · ${item.upheldRate.toFixed(1)}% upheld`);
   });
-  addPanel(concentration, 0.7, 4.55, 11.9, 0.85, 'Root-cause note', palette.warm, palette.border);
-  concentration.addText(
-    data.topRootCauses.length > 0
-      ? data.topRootCauses.map((item) => `${item.label} (${formatNumber(item.count)})`).join(' • ')
-      : 'No root-cause tags are currently available for this scope.',
-    { x: 0.95, y: 4.89, w: 11.35, h: 0.24, fontSize: 10.5, color: palette.slate }
-  );
-  addFooter(concentration, 'Concentration and Root-Cause View', data.branding.organizationName);
+  if (data.sections.some((section) => section.key === 'root_causes' && section.status === 'included')) {
+    addPanel(concentration, 0.7, 4.55, 11.9, 0.85, 'Root-cause note', palette.warm, palette.border);
+    concentration.addText(
+      data.topRootCauses.length > 0
+        ? data.topRootCauses.map((item) => `${item.label} (${formatNumber(item.count)})`).join(' • ')
+        : 'No root-cause tags are currently available for this scope.',
+      { x: 0.95, y: 4.89, w: 11.35, h: 0.24, fontSize: 10.5, color: palette.slate, fit: 'shrink' }
+    );
+  }
+  addFooter(concentration, 'Firm and product concentration', data.branding.organizationName);
+
+  if (data.sections.some((section) => section.key === 'comparison' && section.status === 'included')) {
+    const comparison = pptx.addSlide();
+    drawSlideBase(comparison);
+    addTitle(comparison, 'Firm comparison', 'Two firms with the most published decisions in the selected scope.');
+    data.topFirms.slice(0, 2).forEach((firm, index) => {
+      const x = 0.7 + index * 6.05;
+      addPanel(comparison, x, 1.25, 5.85, 3.25, firm.firm, palette.panel, palette.border);
+      addMetricCard(comparison, x + 0.22, 1.9, 5.41, 1.05, 'Published decisions', formatNumber(firm.total), palette.navy);
+      addMetricCard(comparison, x + 0.22, 3.12, 2.6, 1.05, 'Upheld rate', `${firm.upheldRate.toFixed(1)}%`, palette.blue);
+      addMetricCard(comparison, x + 3.03, 3.12, 2.6, 1.05, 'Not upheld rate', `${firm.notUpheldRate.toFixed(1)}%`, palette.teal);
+    });
+    addFooter(comparison, 'Firm comparison', data.branding.organizationName);
+  }
 
   if (data.sections.some((section) => section.key === 'appendix' && section.status === 'included')) {
     const appendix = pptx.addSlide();
