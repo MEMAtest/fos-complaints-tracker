@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
       actor,
       detail: { templateKey: templateKey || 'board', includeAppendix: preview.sections.some((section) => section.key === 'appendix' && section.status === 'included') },
     });
-    return Response.json(preview, { headers: { 'Cache-Control': 's-maxage=120, stale-while-revalidate=600' } });
+    return Response.json(preview, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     logRouteMetric({

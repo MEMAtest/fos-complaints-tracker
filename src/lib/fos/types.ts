@@ -9,6 +9,8 @@ export type FOSOutcome =
 export interface FOSDashboardFilters {
   query: string;
   years: number[];
+  decisionDateFrom?: string;
+  decisionDateTo?: string;
   outcomes: FOSOutcome[];
   products: string[];
   firms: string[];

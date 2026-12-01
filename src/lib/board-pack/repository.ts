@@ -1,6 +1,6 @@
 import { INITIAL_FILTERS } from '@/lib/fos/constants';
 import type { FOSDashboardFilters } from '@/lib/fos/types';
-import { getDashboardSnapshot, getAnalysisSnapshot, getRootCauseSnapshot } from '@/lib/fos/repository';
+import { getDashboardSnapshot, getRootCauseSnapshot } from '@/lib/fos/repository';
 import { getComplaintOperationsSummary, getComplaintWorkspaceSettings, listBoardPackDefinitions, listBoardPackRuns, listComplaintAppendixArtifacts } from '@/lib/complaints/repository';
 import type { BoardPackData, BoardPackPreview, BoardPackRequest, BoardPackSection, BoardPackTemplateKey } from './types';
 
@@ -16,11 +16,13 @@ export async function getBoardPackPreview(input: Partial<BoardPackRequest>): Pro
   const filters = filtersFromBoardPackInput(effectiveInput);
   const sections = buildBoardPackSections(effectiveInput);
   const dashboard = await getDashboardSnapshot(filters, { includeCases: false });
-  const complaintSummary = await getComplaintOperationsSummary(effectiveInput.dateFrom || null, effectiveInput.dateTo || null);
+  const complaintSummary = effectiveInput.includeOperationalComplaints === false ? null
+    : await getComplaintOperationsSummary(filters.decisionDateFrom || null, filters.decisionDateTo || null);
   const recentRuns = await listBoardPackRuns(8);
   const savedDefinitions = await listBoardPackDefinitions(12);
   const settings = await getComplaintWorkspaceSettings();
-  const appendix = await listComplaintAppendixArtifacts(effectiveInput.dateFrom || null, effectiveInput.dateTo || null);
+  const appendix = effectiveInput.includeAppendix === false ? null
+    : await listComplaintAppendixArtifacts(filters.decisionDateFrom || null, filters.decisionDateTo || null);
 
   return {
     success: true,
@@ -28,14 +30,18 @@ export async function getBoardPackPreview(input: Partial<BoardPackRequest>): Pro
     metrics: {
       totalCases: dashboard.overview.totalCases,
       upheldRate: dashboard.overview.upheldRate,
-      complaintsOpen: complaintSummary.open,
-      overdueComplaints: complaintSummary.overdue,
-      fosReferredCount: complaintSummary.referredToFos,
-      openActions: complaintSummary.openActions,
-      overdueActions: complaintSummary.overdueActions,
-      appendixLetters: appendix.recentLetters.length,
-      appendixEvidence: appendix.recentEvidence.length,
-      appendixActions: appendix.recentActions.length,
+      ...(complaintSummary && {
+        complaintsOpen: complaintSummary.open,
+        overdueComplaints: complaintSummary.overdue,
+        fosReferredCount: complaintSummary.referredToFos,
+        openActions: complaintSummary.openActions,
+        overdueActions: complaintSummary.overdueActions,
+      }),
+      ...(appendix && {
+        appendixLetters: appendix.recentLetters.length,
+        appendixEvidence: appendix.recentEvidence.length,
+        appendixActions: appendix.recentActions.length,
+      }),
     },
     branding: {
       organizationName: settings.organizationName,
@@ -57,11 +63,12 @@ export async function buildBoardPackData(input: BoardPackRequest): Promise<Board
   const filters = filtersFromBoardPackInput(effectiveInput);
   const sections = buildBoardPackSections(effectiveInput);
   const dashboard = await getDashboardSnapshot(filters, { includeCases: false });
-  const analysis = await getAnalysisSnapshot(filters);
-  const rootCauseSnapshot = await getRootCauseSnapshot(filters);
-  const complaintSummary = await getComplaintOperationsSummary(effectiveInput.dateFrom || null, effectiveInput.dateTo || null);
+  const rootCauseSnapshot = effectiveInput.includeRootCauseDeepDive ? await getRootCauseSnapshot(filters) : null;
+  const complaintSummary = effectiveInput.includeOperationalComplaints === false ? null
+    : await getComplaintOperationsSummary(filters.decisionDateFrom || null, filters.decisionDateTo || null);
   const settings = await getComplaintWorkspaceSettings();
-  const appendix = await listComplaintAppendixArtifacts(effectiveInput.dateFrom || null, effectiveInput.dateTo || null);
+  const appendix = effectiveInput.includeAppendix === false ? null
+    : await listComplaintAppendixArtifacts(filters.decisionDateFrom || null, filters.decisionDateTo || null);
 
   const topFirms = dashboard.firms.slice(0, 8).map((firm) => ({
     firm: firm.firm,
@@ -76,7 +83,7 @@ export async function buildBoardPackData(input: BoardPackRequest): Promise<Board
     upheldRate: product.upheldRate,
   }));
 
-  const topRootCauses = (effectiveInput.includeRootCauseDeepDive ? rootCauseSnapshot.frequency : dashboard.rootCauses)
+  const topRootCauses = (rootCauseSnapshot?.frequency ?? dashboard.rootCauses)
     .slice(0, effectiveInput.includeRootCauseDeepDive ? 8 : 4)
     .map((row) => ({ label: row.label, count: row.count }));
 
@@ -87,7 +94,7 @@ export async function buildBoardPackData(input: BoardPackRequest): Promise<Board
     notUpheld: trend.notUpheld,
   }));
 
-  const periodLabel = buildPeriodLabel(effectiveInput.dateFrom, effectiveInput.dateTo, filters.years);
+  const periodLabel = buildPeriodLabel(filters.decisionDateFrom, filters.decisionDateTo);
 
   return {
     title: effectiveInput.title || 'FOS Complaints Board Pack',
@@ -108,29 +115,27 @@ export async function buildBoardPackData(input: BoardPackRequest): Promise<Board
       totalCases: dashboard.overview.totalCases,
       upheldRate: dashboard.overview.upheldRate,
       notUpheldRate: dashboard.overview.notUpheldRate,
-      totalComplaints: complaintSummary.total,
-      openComplaints: complaintSummary.open,
-      overdueComplaints: complaintSummary.overdue,
-      referredToFos: complaintSummary.referredToFos,
-      openActions: complaintSummary.openActions,
-      overdueActions: complaintSummary.overdueActions,
+      totalComplaints: complaintSummary?.total ?? 0,
+      openComplaints: complaintSummary?.open ?? 0,
+      overdueComplaints: complaintSummary?.overdue ?? 0,
+      referredToFos: complaintSummary?.referredToFos ?? 0,
+      openActions: complaintSummary?.openActions ?? 0,
+      overdueActions: complaintSummary?.overdueActions ?? 0,
     },
     topFirms,
     topProducts,
     topRootCauses,
-    trends: analysis.yearNarratives.length > 0
-      ? analysis.yearNarratives.map((row) => ({ year: row.year, total: row.total, upheld: Math.round((row.upheldRate / 100) * row.total), notUpheld: row.total - Math.round((row.upheldRate / 100) * row.total) }))
-      : trends,
+    trends,
     boardNotes: {
       executiveSummaryNote: sanitizeText(effectiveInput.executiveSummaryNote),
       boardFocusNote: sanitizeText(effectiveInput.boardFocusNote),
       actionSummaryNote: sanitizeText(effectiveInput.actionSummaryNote),
     },
     appendix: {
-      recentLetters: appendix.recentLetters,
-      recentEvidence: appendix.recentEvidence,
-      recentActions: appendix.recentActions,
-      overdueComplaints: appendix.overdueComplaints,
+      recentLetters: appendix?.recentLetters ?? [],
+      recentEvidence: appendix?.recentEvidence ?? [],
+      recentActions: appendix?.recentActions ?? [],
+      overdueComplaints: appendix?.overdueComplaints ?? [],
       lateReferralText: lateReferralPolicyText(settings),
     },
     sections,
@@ -165,10 +170,10 @@ function resolveBoardPackInput(input: Partial<BoardPackRequest>): Partial<BoardP
 }
 
 function filtersFromBoardPackInput(input: Partial<BoardPackRequest>): FOSDashboardFilters {
-  const years = yearsFromRange(input.dateFrom, input.dateTo);
   return {
     ...INITIAL_FILTERS,
-    years,
+    decisionDateFrom: normalizeDate(input.dateFrom),
+    decisionDateTo: normalizeDate(input.dateTo),
     firms: Array.isArray(input.firms) ? input.firms.filter(Boolean) : [],
     products: Array.isArray(input.products) ? input.products.filter(Boolean) : [],
     outcomes: Array.isArray(input.outcomes) ? input.outcomes.filter(Boolean) as FOSDashboardFilters['outcomes'] : [],
@@ -176,32 +181,18 @@ function filtersFromBoardPackInput(input: Partial<BoardPackRequest>): FOSDashboa
   };
 }
 
-function yearsFromRange(dateFrom?: string | null, dateTo?: string | null): number[] {
-  const fromYear = dateFrom ? safeYear(dateFrom) : null;
-  const toYear = dateTo ? safeYear(dateTo) : null;
-  if (!fromYear && !toYear) return [];
-  const start = fromYear || toYear || new Date().getUTCFullYear();
-  const end = toYear || fromYear || start;
-  const years: number[] = [];
-  for (let year = Math.min(start, end); year <= Math.max(start, end); year += 1) {
-    years.push(year);
-  }
-  return years;
-}
-
-function safeYear(value: string): number | null {
+function normalizeDate(value?: string): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return parsed.getUTCFullYear();
+  if (Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value) return value;
 }
 
-function buildPeriodLabel(dateFrom?: string | null, dateTo?: string | null, years: number[] = []): string {
+function buildPeriodLabel(dateFrom?: string, dateTo?: string): string {
   if (dateFrom && dateTo) {
     return `${dateFrom} to ${dateTo}`;
   }
-  if (years.length > 0) {
-    return years.length === 1 ? `${years[0]}` : `${years[0]} to ${years[years.length - 1]}`;
-  }
+  if (dateFrom) return `From ${dateFrom}`;
+  if (dateTo) return `Through ${dateTo}`;
   return 'All available data';
 }
 

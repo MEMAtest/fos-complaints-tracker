@@ -49,6 +49,7 @@ export async function buildBoardPackPdf(data: BoardPackData): Promise<Uint8Array
 }
 
 function drawCoverPage(page: PDFPage, data: BoardPackData, regular: PDFFont, bold: PDFFont) {
+  const showOperations = data.sections.some((section) => section.key === 'operations' && section.status === 'included');
   page.drawRectangle({ x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, color: theme.panel });
   page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 210, width: PAGE_WIDTH, height: 210, color: theme.navy });
   page.drawRectangle({ x: PAGE_WIDTH - 160, y: PAGE_HEIGHT - 190, width: 220, height: 120, color: theme.blue, opacity: 0.18 });
@@ -72,35 +73,48 @@ function drawCoverPage(page: PDFPage, data: BoardPackData, regular: PDFFont, bol
   const included = data.sections.filter((section) => section.status === 'included').map((section) => section.title);
   drawWrappedText(page, included.join(' • '), MARGIN + 18, PAGE_HEIGHT - 434, PAGE_WIDTH - MARGIN * 2 - 36, 10, regular, theme.muted, 13);
 
-  const cardWidth = (PAGE_WIDTH - MARGIN * 2 - 24) / 4;
+  const cardCount = showOperations ? 4 : 3;
+  const cardWidth = (PAGE_WIDTH - MARGIN * 2 - (cardCount - 1) * 8) / cardCount;
   const metricY = 118;
   drawMetricCard(page, MARGIN, metricY, cardWidth, 82, 'FOS cases', formatNumber(data.summary.totalCases), theme.navy, regular, bold);
   drawMetricCard(page, MARGIN + cardWidth + 8, metricY, cardWidth, 82, 'Upheld rate', `${data.summary.upheldRate.toFixed(1)}%`, theme.blue, regular, bold);
-  drawMetricCard(page, MARGIN + (cardWidth + 8) * 2, metricY, cardWidth, 82, 'Open complaints', formatNumber(data.summary.openComplaints), theme.teal, regular, bold);
-  drawMetricCard(page, MARGIN + (cardWidth + 8) * 3, metricY, cardWidth, 82, 'Overdue complaints', formatNumber(data.summary.overdueComplaints), theme.red, regular, bold);
+  if (showOperations) {
+    drawMetricCard(page, MARGIN + (cardWidth + 8) * 2, metricY, cardWidth, 82, 'Open complaints', formatNumber(data.summary.openComplaints), theme.teal, regular, bold);
+    drawMetricCard(page, MARGIN + (cardWidth + 8) * 3, metricY, cardWidth, 82, 'Overdue complaints', formatNumber(data.summary.overdueComplaints), theme.red, regular, bold);
+  } else {
+    drawMetricCard(page, MARGIN + (cardWidth + 8) * 2, metricY, cardWidth, 82, 'Not upheld rate', `${data.summary.notUpheldRate.toFixed(1)}%`, theme.teal, regular, bold);
+  }
   drawWrappedText(page, `Source: ${data.sourceUrl}. ${data.regulatoryDisclaimer}`, MARGIN, 94, PAGE_WIDTH - MARGIN * 2, 7, regular, theme.muted, 9);
 }
 
 function drawSummaryPage(page: PDFPage, data: BoardPackData, regular: PDFFont, bold: PDFFont) {
+  const showOperations = data.sections.some((section) => section.key === 'operations' && section.status === 'included');
   page.drawRectangle({ x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, color: theme.white });
   drawPageTitle(page, 'Executive Summary', 'Clear complaint posture, regulatory context, and management focus.', regular, bold);
 
   drawRoundedPanel(page, MARGIN, 330, 480, 172, theme.panelWarm, theme.border);
   page.drawText('Executive overview', { x: MARGIN + 18, y: 478, size: 12, font: bold, color: theme.ink });
-  const executiveSummary = data.boardNotes.executiveSummaryNote
-    || `There are ${formatNumber(data.summary.totalCases)} FOS decisions in scope with an upheld rate of ${data.summary.upheldRate.toFixed(1)}%. The operational complaint book currently contains ${formatNumber(data.summary.openComplaints)} open complaints and ${formatNumber(data.summary.overdueComplaints)} overdue matters that require active management attention.`;
+  const outcomeSummary = `There are ${formatNumber(data.summary.totalCases)} FOS decisions in scope with an upheld rate of ${data.summary.upheldRate.toFixed(1)}%.`;
+  const operationsSummary = showOperations
+    ? ` The operational complaint book contains ${formatNumber(data.summary.openComplaints)} open complaints and ${formatNumber(data.summary.overdueComplaints)} overdue matters.`
+    : '';
+  const executiveSummary = data.boardNotes.executiveSummaryNote || outcomeSummary + operationsSummary;
   drawWrappedText(page, executiveSummary, MARGIN + 18, 452, 444, 11, regular, theme.slate, 15);
 
   drawRoundedPanel(page, 546, 410, 254, 92, theme.panel, theme.border);
   page.drawText('Board focus', { x: 564, y: 478, size: 11, font: bold, color: theme.ink });
-  drawWrappedText(page, data.boardNotes.boardFocusNote || 'Focus on overdue complaints, concentration risks, and recurring root-cause themes.', 564, 456, 218, 10, regular, theme.slate, 14);
+  drawWrappedText(page, data.boardNotes.boardFocusNote || (showOperations
+    ? 'Focus on overdue complaints, concentration risks, and recurring root-cause themes.'
+    : 'Focus on concentration risks and recurring root-cause themes.'), 564, 456, 218, 10, regular, theme.slate, 14);
 
   drawRoundedPanel(page, 546, 300, 254, 92, theme.panel, theme.border);
   page.drawText('Management action lens', { x: 564, y: 368, size: 11, font: bold, color: theme.ink });
-  drawWrappedText(page, data.boardNotes.actionSummaryNote || 'Prioritise overdue matters, repeat complaint themes, and any population with rising upheld volumes.', 564, 346, 218, 10, regular, theme.slate, 14);
+  drawWrappedText(page, data.boardNotes.actionSummaryNote || (showOperations
+    ? 'Prioritise overdue matters, repeat complaint themes, and any population with rising upheld volumes.'
+    : 'Review repeat complaint themes and any population with rising upheld volumes.'), 564, 346, 218, 10, regular, theme.slate, 14);
 
   drawRoundedPanel(page, MARGIN, 92, PAGE_WIDTH - MARGIN * 2, 188, theme.panel, theme.border);
-  page.drawText('Trend and operational snapshot', { x: MARGIN + 18, y: 252, size: 12, font: bold, color: theme.ink });
+  page.drawText(showOperations ? 'Trend and operational snapshot' : 'Published decision trends', { x: MARGIN + 18, y: 252, size: 12, font: bold, color: theme.ink });
   const leftX = MARGIN + 18;
   const rowYStart = 228;
   page.drawText('Year', { x: leftX, y: rowYStart, size: 9, font: bold, color: theme.muted });
@@ -117,15 +131,17 @@ function drawSummaryPage(page: PDFPage, data: BoardPackData, regular: PDFFont, b
   });
 
   drawRoundedPanel(page, 496, 118, 304, 136, theme.white, theme.border);
-  page.drawText('Operational posture', { x: 514, y: 226, size: 11, font: bold, color: theme.ink });
-  const operationsLines = [
-    `Total complaints: ${formatNumber(data.summary.totalComplaints)}`,
-    `Open complaints: ${formatNumber(data.summary.openComplaints)}`,
-    `Overdue complaints: ${formatNumber(data.summary.overdueComplaints)}`,
-    `Referred to FOS: ${formatNumber(data.summary.referredToFos)}`,
-    `Not upheld rate: ${data.summary.notUpheldRate.toFixed(1)}%`,
-  ];
-  operationsLines.forEach((line, index) => {
+  page.drawText(showOperations ? 'Operational posture' : 'Published outcomes', { x: 514, y: 226, size: 11, font: bold, color: theme.ink });
+  const highlights = showOperations
+    ? [
+      `Total complaints: ${formatNumber(data.summary.totalComplaints)}`,
+      `Open complaints: ${formatNumber(data.summary.openComplaints)}`,
+      `Overdue complaints: ${formatNumber(data.summary.overdueComplaints)}`,
+      `Referred to FOS: ${formatNumber(data.summary.referredToFos)}`,
+    ]
+    : [`FOS decisions: ${formatNumber(data.summary.totalCases)}`, `Upheld rate: ${data.summary.upheldRate.toFixed(1)}%`];
+  highlights.push(`Not upheld rate: ${data.summary.notUpheldRate.toFixed(1)}%`);
+  highlights.forEach((line, index) => {
     page.drawText(line, { x: 514, y: 198 - index * 18, size: 10, font: regular, color: theme.slate });
   });
 }

@@ -262,20 +262,28 @@ export function BoardPackBuilder() {
                 <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
                   <SummaryCard label="FOS cases" value={formatNumber(preview.metrics.totalCases)} />
                   <SummaryCard label="Upheld rate" value={`${preview.metrics.upheldRate.toFixed(1)}%`} />
-                  <SummaryCard label="Open complaints" value={formatNumber(preview.metrics.complaintsOpen)} />
-                  <SummaryCard label="Overdue complaints" alert value={formatNumber(preview.metrics.overdueComplaints)} />
-                  <SummaryCard label="Open actions" value={formatNumber(preview.metrics.openActions)} />
-                  <SummaryCard label="Overdue actions" alert value={formatNumber(preview.metrics.overdueActions)} />
-                  <SummaryCard label="Appendix letters" value={formatNumber(preview.metrics.appendixLetters)} />
-                  <SummaryCard label="Appendix evidence" value={formatNumber(preview.metrics.appendixEvidence)} />
-                  <SummaryCard label="Appendix actions" value={formatNumber(preview.metrics.appendixActions)} />
-                  <SummaryCard label="FOS referred" value={formatNumber(preview.metrics.fosReferredCount)} />
+                  {form.includeOperationalComplaints && preview.metrics.complaintsOpen !== undefined ? (
+                    <>
+                      <SummaryCard label="Open complaints" value={formatNumber(preview.metrics.complaintsOpen)} />
+                      <SummaryCard label="Overdue complaints" alert value={formatNumber(preview.metrics.overdueComplaints ?? 0)} />
+                      <SummaryCard label="Open actions" value={formatNumber(preview.metrics.openActions ?? 0)} />
+                      <SummaryCard label="Overdue actions" alert value={formatNumber(preview.metrics.overdueActions ?? 0)} />
+                      <SummaryCard label="FOS referred" value={formatNumber(preview.metrics.fosReferredCount ?? 0)} />
+                    </>
+                  ) : null}
+                  {form.includeAppendix && preview.metrics.appendixLetters !== undefined ? (
+                    <>
+                      <SummaryCard label="Appendix letters" value={formatNumber(preview.metrics.appendixLetters)} />
+                      <SummaryCard label="Appendix evidence" value={formatNumber(preview.metrics.appendixEvidence ?? 0)} />
+                      <SummaryCard label="Appendix actions" value={formatNumber(preview.metrics.appendixActions ?? 0)} />
+                    </>
+                  ) : null}
                 </div>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.10em] text-slate-600">Included sections</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {preview.sections.map((section) => (
-                      <span key={section.key} className={`rounded-full px-3 py-1 text-xs font-semibold ${section.status === 'included' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                    {preview.sections.filter((section) => section.status === 'included').map((section) => (
+                      <span key={section.key} className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
                         {section.title}
                       </span>
                     ))}

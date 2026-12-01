@@ -43,14 +43,14 @@ export interface BoardPackPreview {
   metrics: {
     totalCases: number;
     upheldRate: number;
-    complaintsOpen: number;
-    overdueComplaints: number;
-    fosReferredCount: number;
-    openActions: number;
-    overdueActions: number;
-    appendixLetters: number;
-    appendixEvidence: number;
-    appendixActions: number;
+    complaintsOpen?: number;
+    overdueComplaints?: number;
+    fosReferredCount?: number;
+    openActions?: number;
+    overdueActions?: number;
+    appendixLetters?: number;
+    appendixEvidence?: number;
+    appendixActions?: number;
   };
   branding: {
     organizationName: string;

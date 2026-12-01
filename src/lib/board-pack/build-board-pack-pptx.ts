@@ -29,6 +29,7 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
   };
 
   const cover = pptx.addSlide();
+  const showOperations = data.sections.some((section) => section.key === 'operations' && section.status === 'included');
   drawSlideBase(cover);
   cover.addShape('rect', { x: 0, y: 0, w: 13.333, h: 2.25, fill: { color: palette.navy }, line: { color: palette.navy, pt: 0 } });
   cover.addShape('rect', { x: 10.6, y: 0.35, w: 2.4, h: 1.25, fill: { color: palette.blue, transparency: 78 }, line: { color: palette.blue, transparency: 100, pt: 0 } });
@@ -49,10 +50,17 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
     breakLine: false,
     fit: 'shrink',
   });
-  addMetricCard(cover, 0.7, 3.55, 2.95, 1.05, 'FOS cases', formatNumber(data.summary.totalCases), palette.navy);
-  addMetricCard(cover, 3.83, 3.55, 2.95, 1.05, 'Upheld rate', `${data.summary.upheldRate.toFixed(1)}%`, palette.blue);
-  addMetricCard(cover, 6.96, 3.55, 2.95, 1.05, 'Open complaints', formatNumber(data.summary.openComplaints), palette.teal);
-  addMetricCard(cover, 10.09, 3.55, 2.23, 1.05, 'Overdue', formatNumber(data.summary.overdueComplaints), palette.red);
+  const cardCount = showOperations ? 4 : 3;
+  const cardWidth = (11.9 - (cardCount - 1) * 0.18) / cardCount;
+  const cardStep = cardWidth + 0.18;
+  addMetricCard(cover, 0.7, 3.55, cardWidth, 1.05, 'FOS cases', formatNumber(data.summary.totalCases), palette.navy);
+  addMetricCard(cover, 0.7 + cardStep, 3.55, cardWidth, 1.05, 'Upheld rate', `${data.summary.upheldRate.toFixed(1)}%`, palette.blue);
+  if (showOperations) {
+    addMetricCard(cover, 0.7 + cardStep * 2, 3.55, cardWidth, 1.05, 'Open complaints', formatNumber(data.summary.openComplaints), palette.teal);
+    addMetricCard(cover, 0.7 + cardStep * 3, 3.55, cardWidth, 1.05, 'Overdue', formatNumber(data.summary.overdueComplaints), palette.red);
+  } else {
+    addMetricCard(cover, 0.7 + cardStep * 2, 3.55, cardWidth, 1.05, 'Not upheld rate', `${data.summary.notUpheldRate.toFixed(1)}%`, palette.teal);
+  }
   cover.addText(`Source: ${data.sourceUrl}\n${data.regulatoryDisclaimer}`, { x: 0.7, y: 4.85, w: 11.9, h: 0.55, fontSize: 8, color: palette.muted, valign: 'top' });
   addFooter(cover, 'Cover', data.branding.organizationName);
 
@@ -60,13 +68,18 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
   drawSlideBase(summary);
   addTitle(summary, 'Executive Summary', 'Clear complaint posture, regulatory context, and management focus.');
   addPanel(summary, 0.7, 1.3, 6.8, 2.35, 'Executive overview', palette.warm, palette.border);
+  const outcomeSummary = `There are ${formatNumber(data.summary.totalCases)} FOS decisions in scope with an upheld rate of ${data.summary.upheldRate.toFixed(1)}%.`;
+  const operationsSummary = showOperations
+    ? ` The operational complaint book contains ${formatNumber(data.summary.openComplaints)} open complaints and ${formatNumber(data.summary.overdueComplaints)} overdue matters.`
+    : '';
   summary.addText(
-    data.boardNotes.executiveSummaryNote
-      || `There are ${formatNumber(data.summary.totalCases)} FOS decisions in scope with an upheld rate of ${data.summary.upheldRate.toFixed(1)}%. The current complaint book shows ${formatNumber(data.summary.openComplaints)} open complaints and ${formatNumber(data.summary.overdueComplaints)} overdue matters requiring active management attention.`,
+    data.boardNotes.executiveSummaryNote || outcomeSummary + operationsSummary,
     { x: 0.95, y: 1.64, w: 6.3, h: 1.7, fontSize: 14, color: palette.slate, valign: 'top' }
   );
   addPanel(summary, 7.75, 1.3, 2.85, 1.1, 'Board focus', palette.panel, palette.border);
-  summary.addText(data.boardNotes.boardFocusNote || 'Focus on overdue complaints, concentration risks, and recurring root-cause themes.', {
+  summary.addText(data.boardNotes.boardFocusNote || (showOperations
+    ? 'Focus on overdue complaints, concentration risks, and recurring root-cause themes.'
+    : 'Focus on concentration risks and recurring root-cause themes.'), {
     x: 8.0,
     y: 1.66,
     w: 2.35,
@@ -85,13 +98,16 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
     color: palette.slate,
     valign: 'top',
   });
-  addPanel(summary, 7.75, 2.55, 4.85, 1.1, 'Operational posture', palette.panel, palette.border);
-  summary.addText([
-    `Total complaints: ${formatNumber(data.summary.totalComplaints)}`,
-    `Open complaints: ${formatNumber(data.summary.openComplaints)}`,
-    `Overdue complaints: ${formatNumber(data.summary.overdueComplaints)}`,
-    `Referred to FOS: ${formatNumber(data.summary.referredToFos)}`,
-  ].join('\n'), {
+  addPanel(summary, 7.75, 2.55, 4.85, 1.1, showOperations ? 'Operational posture' : 'Published outcomes', palette.panel, palette.border);
+  const highlights = showOperations
+    ? [
+      `Total complaints: ${formatNumber(data.summary.totalComplaints)}`,
+      `Open complaints: ${formatNumber(data.summary.openComplaints)}`,
+      `Overdue complaints: ${formatNumber(data.summary.overdueComplaints)}`,
+      `Referred to FOS: ${formatNumber(data.summary.referredToFos)}`,
+    ]
+    : [`FOS decisions: ${formatNumber(data.summary.totalCases)}`, `Not upheld rate: ${data.summary.notUpheldRate.toFixed(1)}%`];
+  summary.addText(highlights.join('\n'), {
     x: 8.0,
     y: 2.9,
     w: 4.35,
@@ -101,7 +117,9 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
     breakLine: false,
   });
   addPanel(summary, 0.7, 3.95, 11.9, 1.0, 'Management action summary', palette.panel, palette.border);
-  summary.addText(data.boardNotes.actionSummaryNote || 'Immediate focus should be on overdue matters, repeat complaint themes, and any firms or products with elevated upheld volumes.', {
+  summary.addText(data.boardNotes.actionSummaryNote || (showOperations
+    ? 'Immediate focus should be on overdue matters, repeat complaint themes, and any firms or products with elevated upheld volumes.'
+    : 'Review repeat complaint themes and firms or products with elevated upheld volumes.'), {
     x: 0.95,
     y: 4.29,
     w: 11.35,
@@ -136,19 +154,22 @@ export async function buildBoardPackPptx(data: BoardPackData): Promise<Buffer> {
     fontSize: 11,
     color: palette.slate,
   });
-  addPanel(trends, 7.95, 2.45, 4.65, 1.0, 'Complaints posture', palette.panel, palette.border);
-  trends.addText(`Open: ${formatNumber(data.summary.openComplaints)}\nOverdue: ${formatNumber(data.summary.overdueComplaints)}\nFOS referred: ${formatNumber(data.summary.referredToFos)}`, {
-    x: 8.2,
-    y: 2.82,
-    w: 4.1,
-    h: 0.48,
-    fontSize: 10.5,
-    color: palette.slate,
-  });
-  addPanel(trends, 7.95, 3.65, 4.65, 0.8, 'Interpretation', palette.panel, palette.border);
+  if (showOperations) {
+    addPanel(trends, 7.95, 2.45, 4.65, 1.0, 'Complaints posture', palette.panel, palette.border);
+    trends.addText(`Open: ${formatNumber(data.summary.openComplaints)}\nOverdue: ${formatNumber(data.summary.overdueComplaints)}\nFOS referred: ${formatNumber(data.summary.referredToFos)}`, {
+      x: 8.2,
+      y: 2.82,
+      w: 4.1,
+      h: 0.48,
+      fontSize: 10.5,
+      color: palette.slate,
+    });
+  }
+  const interpretationY = showOperations ? 3.65 : 2.45;
+  addPanel(trends, 7.95, interpretationY, 4.65, 0.8, 'Interpretation', palette.panel, palette.border);
   trends.addText('Use this page to test whether complaints and upheld outcomes are trending in a way that requires escalation or remediation.', {
     x: 8.2,
-    y: 3.97,
+    y: interpretationY + 0.32,
     w: 4.1,
     h: 0.28,
     fontSize: 10,

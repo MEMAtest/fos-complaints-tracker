@@ -109,6 +109,7 @@ export function hasActiveScopeFilters(filters: FOSDashboardFilters): boolean {
   return (
     Boolean(filters.query) ||
     filters.years.length > 0 ||
+    Boolean(filters.decisionDateFrom || filters.decisionDateTo) ||
     filters.outcomes.length > 0 ||
     filters.products.length > 0 ||
     filters.firms.length > 0 ||
@@ -165,6 +166,18 @@ export function buildWhereClause(filters: FOSDashboardFilters, alias: string, st
   if (filters.years.length > 0) {
     conditions.push(`EXTRACT(YEAR FROM ${alias}.decision_date)::INT = ANY($${index}::INT[])`);
     params.push(filters.years);
+    index += 1;
+  }
+
+  if (filters.decisionDateFrom) {
+    conditions.push(`${alias}.decision_date >= $${index}::DATE`);
+    params.push(filters.decisionDateFrom);
+    index += 1;
+  }
+
+  if (filters.decisionDateTo) {
+    conditions.push(`${alias}.decision_date <= $${index}::DATE`);
+    params.push(filters.decisionDateTo);
     index += 1;
   }
 
