@@ -1,6 +1,6 @@
 // src/lib/database.ts
+import { attachDatabasePool } from '@vercel/functions';
 import { Pool } from 'pg';
-import type { PoolClient } from 'pg';
 
 type SslMode = 'disable' | 'require' | 'verify-ca' | 'verify-full';
 
@@ -76,7 +76,8 @@ function delay(ms: number): Promise<void> {
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const DB_POOL_MAX = parseIntEnv(process.env.DB_POOL_MAX, 8, 1, 200);
-const DB_IDLE_TIMEOUT_MS = parseIntEnv(process.env.DB_IDLE_TIMEOUT_MS, 30_000, 1_000, 300_000);
+const runsOnVercel = process.env.VERCEL === '1';
+const DB_IDLE_TIMEOUT_MS = parseIntEnv(process.env.DB_IDLE_TIMEOUT_MS, runsOnVercel ? 5_000 : 30_000, 1_000, 300_000);
 const DB_CONNECT_TIMEOUT_MS = parseIntEnv(process.env.DB_CONNECT_TIMEOUT_MS, 12_000, 500, 120_000);
 const DB_QUERY_TIMEOUT_MS = parseIntEnv(process.env.DB_QUERY_TIMEOUT_MS, 15_000, 1_000, 300_000);
 const DB_IDLE_IN_TX_TIMEOUT_MS = parseIntEnv(process.env.DB_IDLE_IN_TX_TIMEOUT_MS, 10_000, 1_000, 300_000);
@@ -90,7 +91,7 @@ type GlobalWithDbPool = typeof globalThis & {
 };
 
 function createPool() {
-  return new Pool({
+  const pool = new Pool({
     connectionString: DATABASE_URL,
     ssl: resolveSslOptions(DATABASE_URL),
     max: DB_POOL_MAX,
@@ -103,6 +104,11 @@ function createPool() {
     application_name: process.env.DB_APPLICATION_NAME || 'fos-complaints-tracker',
     allowExitOnIdle: process.env.NODE_ENV !== 'production',
   });
+  pool.on('error', (error) => {
+    console.warn('[db] Idle database connection closed:', (error as { code?: string }).code || error.name);
+  });
+  if (runsOnVercel) attachDatabasePool(pool);
+  return pool;
 }
 
 const globalForDbPool = globalThis as GlobalWithDbPool;
@@ -118,10 +124,8 @@ export class DatabaseClient {
   static async query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]> {
     let lastError: unknown = null;
     for (let attempt = 1; attempt <= DB_CONNECT_RETRIES + 1; attempt += 1) {
-      let client: PoolClient | null = null;
       try {
-        client = await pool.connect();
-        const result = await client.query(text, params);
+        const result = await pool.query(text, params);
         return result.rows;
       } catch (error) {
         lastError = error;
@@ -134,8 +138,6 @@ export class DatabaseClient {
           console.warn(`[db-retry] query attempt ${attempt}/${DB_CONNECT_RETRIES + 1} failed: ${message}. Retrying in ${delayMs}ms.`);
         }
         await delay(delayMs);
-      } finally {
-        client?.release();
       }
     }
 

@@ -57,28 +57,29 @@ export function BoardPackBuilder() {
   }, [form]);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     async function loadPreview() {
       setLoadingPreview(true);
       try {
-        const response = await fetch(`/api/fos/board-pack?${previewParams}`);
+        const response = await fetch(`/api/fos/board-pack?${previewParams}`, { signal: controller.signal });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
           throw new Error(payload.error || 'Failed to build board pack preview.');
         }
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setPreview(payload);
           setDefinitionName((current) => current.trim() ? current : `${payload.branding.organizationName} ${form.title}`.trim());
         }
       } catch (error) {
-        if (!cancelled) setMessage(error instanceof Error ? error.message : 'Failed to build board pack preview.');
+        if (!controller.signal.aborted) setMessage(error instanceof Error ? error.message : 'Failed to build board pack preview.');
       } finally {
-        if (!cancelled) setLoadingPreview(false);
+        if (!controller.signal.aborted) setLoadingPreview(false);
       }
     }
-    void loadPreview();
+    const timer = window.setTimeout(() => void loadPreview(), 250);
     return () => {
-      cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
     };
   }, [form.title, previewParams]);
 
