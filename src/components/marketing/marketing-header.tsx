@@ -13,6 +13,7 @@ const publicLinks = [
   { href: '/comparison', label: 'Compare Firms', event: 'comparison' },
   { href: '/advisor', label: 'Advisor', event: 'advisor' },
   { href: '/cmc', label: 'CMCs & Claims', event: 'cmc_claims' },
+  { href: '/articles', label: 'Journal', event: 'journal' },
 ];
 
 export function MarketingHeader() {

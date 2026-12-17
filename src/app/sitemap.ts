@@ -8,6 +8,7 @@ import {
   getPublishedYearProductInsights,
 } from '@/lib/insights/repository';
 import { absoluteUrl } from '@/lib/insights/seo';
+import { ALL_ARTICLES } from '@/lib/articles';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [years, firms, products, types, yearProducts, firmProducts] = await Promise.all([
@@ -26,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/comparison',
     '/advisor',
     '/cmc',
+    '/articles',
     '/insights',
     '/insights/years',
     '/insights/firms',
@@ -49,5 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: item.kind === 'year' || item.kind === 'year-product' ? 0.9 : 0.75,
   }));
 
-  return [...staticRoutes, ...insightRoutes];
+  const articleRoutes: MetadataRoute.Sitemap = ALL_ARTICLES.map((article) => ({
+    url: absoluteUrl(`/articles/${article.slug}`),
+    lastModified: new Date(article.publishedAt),
+    changeFrequency: 'monthly' as const,
+    priority: article.featured ? 0.95 : 0.85,
+  }));
+
+  return [...staticRoutes, ...articleRoutes, ...insightRoutes];
 }

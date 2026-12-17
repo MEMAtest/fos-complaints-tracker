@@ -970,7 +970,7 @@ const getTypeInsightPageCached = unstable_cache(async (slug: string): Promise<In
       key: 'overview',
       title: `${current.title} as a public complaint theme`,
       paragraphs: [
-        `${formatNumber(data.totalCases)} published decisions in the corpus carry the complaint-theme tag ${current.title.toLowerCase()}. ${formatPercent(data.upheldRate)} of those decisions were upheld, which makes this one of the most useful public “type” slices available in the dataset.`,
+        `${formatNumber(data.totalCases)} published Financial Ombudsman decisions involve ${current.title.toLowerCase()}, with ${formatPercent(data.upheldRate)} upheld in favour of complainants.`,
         topProduct
           ? `${topProduct.label} is the product line most often associated with this theme, while ${topFirm ? `${topFirm.label} is the firm that appears most often alongside it in published decisions.` : 'firm concentration is more dispersed.'}`
           : `No single product line dominates this theme strongly enough to stand on its own.`,
@@ -1022,7 +1022,7 @@ const getTypeInsightPageCached = unstable_cache(async (slug: string): Promise<In
   const faq: InsightFaqItem[] = [
     {
       question: `What does the complaint theme ${current.title.toLowerCase()} mean in this dataset?`,
-      answer: `This page uses the root-cause tagging layer in the FOS corpus as the closest durable proxy for complaint “type”. ${current.title} is therefore a theme page built from repeated issue tagging across published decisions.`,
+      answer: `This briefing aggregates published Financial Ombudsman Service determinations where ${current.title.toLowerCase()} was identified as a primary root cause, giving compliance and claims teams a durable benchmark for uphold risk.`,
     },
     {
       question: `How often are ${current.title.toLowerCase()} complaints upheld?`,
@@ -1051,7 +1051,7 @@ const getTypeInsightPageCached = unstable_cache(async (slug: string): Promise<In
     hero: {
       eyebrow: 'Complaint theme analysis',
       title: `${current.title} complaint theme analysis`,
-      dek: `A public analysis page for the complaint theme ${current.title.toLowerCase()}, built from the root-cause tagging layer across published Financial Ombudsman decisions.`,
+      dek: `Published Financial Ombudsman evidence on ${current.title.toLowerCase()} — tracking upheld rates, product concentration, named firms, and recurring regulatory precedents.`,
     },
     metrics: [
       metric('Tagged decisions', formatNumber(data.totalCases), 'Published decisions carrying this complaint-theme tag'),

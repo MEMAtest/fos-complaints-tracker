@@ -23,7 +23,7 @@ export function SidebarLayout({ children }: { children: React.ReactNode }) {
     return () => desktop.removeEventListener('change', closeOnDesktop);
   }, [mobileOpen]);
 
-  if (pathname === '/' || pathname === '/login' || pathname === '/demo' || pathname.startsWith('/insights') || pathname.startsWith('/check') || pathname.startsWith('/advisor') || pathname.startsWith('/comparison') || pathname.startsWith('/cmc')) {
+  if (pathname === '/' || pathname === '/login' || pathname === '/demo' || pathname.startsWith('/insights') || pathname.startsWith('/check') || pathname.startsWith('/advisor') || pathname.startsWith('/comparison') || pathname.startsWith('/cmc') || pathname.startsWith('/articles')) {
     return <TooltipProvider delayDuration={200}>{children}</TooltipProvider>;
   }
 
