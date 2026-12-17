@@ -110,11 +110,11 @@ export function JournalHubClient({ articles }: JournalHubClientProps) {
           </div>
 
           <div className="mt-6 grid gap-7 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#e2b12f]">
                 Evidence. Determination. Practice.
               </p>
-              <h1 className="mt-2.5 text-4xl font-semibold leading-[1.03] tracking-[-0.02em] text-white md:text-5xl lg:text-[3.5rem]">
+              <h1 className="mt-2.5 text-3xl font-semibold leading-[1.06] tracking-[-0.02em] text-white sm:text-4xl md:text-5xl lg:text-[3.5rem]">
                 The RegComplaints Journal<span className="text-[#e2b12f]">.</span>
               </h1>
               <WritingQuillUnderline className="mt-2.5" />
