@@ -40,6 +40,7 @@ export interface EditorialArticle {
   coverAlt: string;
   featured?: boolean;
   editorsPick?: boolean;
+  caseQuery: string;
   keyTakeaways: string[];
   chartTitle: string;
   chartSubtitle: string;

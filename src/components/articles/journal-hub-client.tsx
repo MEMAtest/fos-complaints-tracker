@@ -168,12 +168,13 @@ export function JournalHubClient({ articles }: JournalHubClientProps) {
             {/* Right: Lead Story Editorial Feature Card */}
             {leadArticle && (
               <article className="overflow-hidden rounded-2xl border border-white/15 bg-white text-slate-950 shadow-[0_28px_72px_rgba(4,10,24,0.45)]">
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#08162f]">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-200">
                   <Image
                     src={leadArticle.coverImage}
                     alt={leadArticle.coverAlt}
                     fill
                     priority
+                    unoptimized
                     sizes="(min-width: 1024px) 52vw, 100vw"
                     className="object-cover"
                   />
@@ -301,13 +302,14 @@ export function JournalHubClient({ articles }: JournalHubClientProps) {
                 <button
                   type="button"
                   onClick={() => setPreviewArticle(article)}
-                  className="relative aspect-[16/9] w-full overflow-hidden bg-[#08162f] text-left"
+                  className="relative aspect-[16/9] w-full overflow-hidden bg-slate-200 text-left"
                   aria-label={`Quick preview ${article.title}`}
                 >
                   <Image
                     src={article.coverImage}
                     alt={article.coverAlt}
                     fill
+                    unoptimized
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                     className="object-cover transition duration-300 group-hover:scale-[1.03]"
                   />

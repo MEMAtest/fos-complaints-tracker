@@ -19,7 +19,7 @@ interface ArticleChartProps {
   height?: number;
 }
 
-export function ArticleChart({ title, subtitle, unit, data, height = 210 }: ArticleChartProps) {
+export function ArticleChart({ title, subtitle, unit, data, height = 220 }: ArticleChartProps) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -34,9 +34,16 @@ export function ArticleChart({ title, subtitle, unit, data, height = 210 }: Arti
       </div>
       <div style={{ height }} className="w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+          <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 16 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-            <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
+            <XAxis
+              dataKey="label"
+              interval={0}
+              tick={{ fontSize: 10, fill: '#475569' }}
+              tickMargin={8}
+              axisLine={false}
+              tickLine={false}
+            />
             <YAxis
               tick={{ fontSize: 11, fill: '#94a3b8' }}
               tickFormatter={(v: number) => (unit === '£k' ? `£${v}k` : `${v}${unit}`)}
@@ -55,7 +62,7 @@ export function ArticleChart({ title, subtitle, unit, data, height = 210 }: Arti
                 boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
               }}
             />
-            <Bar dataKey="value" fill="#0f1f4f" radius={[6, 6, 0, 0]} maxBarSize={44} />
+            <Bar dataKey="value" fill="#0f1f4f" radius={[6, 6, 0, 0]} maxBarSize={42} />
           </BarChart>
         </ResponsiveContainer>
       </div>
