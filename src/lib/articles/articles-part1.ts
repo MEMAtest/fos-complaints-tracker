@@ -76,7 +76,7 @@ export const ARTICLES_PART_1: EditorialArticle[] = [
     coverImage: '/images/journal/cmc-fees.jpg',
     coverAlt: 'Editorial illustration of a gold fountain pen nib and adjudication scales',
     editorsPick: true,
-    caseQuery: 'claims management fee referral',
+    caseQuery: 'representative complaint fee',
     keyTakeaways: [
       'Professional representatives face a £260 standard FOS case fee (reduced to £80 in qualifying improved-outcome circumstances) once the £2,000 annual allowance is used.',
       'Eliminating 10 avoidable chargeable referrals per month saves £31,200 gross per year at the £260 fee tier.',
@@ -307,7 +307,7 @@ export const ARTICLES_PART_1: EditorialArticle[] = [
     authorRole: 'Consumer Duty & Conduct Practice',
     coverImage: '/images/journal/consumer-duty.jpg',
     coverAlt: 'Editorial illustration of a golden lighthouse casting protective rings',
-    caseQuery: 'vulnerable customer distress inconvenience',
+    caseQuery: 'vulnerable distress',
     keyTakeaways: [
       'Vulnerability is often temporary and situational: bereavement, storm displacement, sudden illness, or acute financial shock.',
       'The Ombudsman expects tailored adjustments to communication channels, deadlines, and interim support once indicators appear.',
@@ -363,7 +363,7 @@ export const ARTICLES_PART_1: EditorialArticle[] = [
     authorRole: 'SM&CR & Board Governance',
     coverImage: '/images/journal/board-governance.jpg',
     coverAlt: 'Editorial illustration of architectural glass prism projecting golden trend curves',
-    caseQuery: 'compensation service failure delay',
+    caseQuery: 'compensation delay',
     keyTakeaways: [
       'Pair internal complaint volumes with external FOS uphold benchmarks so directors distinguish firm-specific failures from sector spikes.',
       'Separate operational root-cause fixes from individual case closures to evidence systemic Consumer Duty improvement.',
@@ -476,7 +476,7 @@ export const ARTICLES_PART_1: EditorialArticle[] = [
     authorRole: 'Complaints Operations & DISP',
     coverImage: '/images/journal/board-governance.jpg',
     coverAlt: 'Editorial illustration of structured regulatory dossiers and trend curves',
-    caseQuery: 'final response letter DISP',
+    caseQuery: 'final response',
     keyTakeaways: [
       'Address every sub-point raised by the customer in plain English, because omitted points almost always drive escalation.',
       'Summarise the exact evidence reviewed and show how any redress or interest figure was calculated.',

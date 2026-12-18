@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Loader2, Scale } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, CheckCircle2, FileText, Loader2, Scale } from 'lucide-react';
 import { CaseDetailSheet } from '@/components/dashboard/case-detail-sheet';
 import { useCaseDetail } from '@/hooks/use-fos-dashboard';
 import { cn, formatDate } from '@/lib/utils';
@@ -19,6 +19,16 @@ interface RelatedCaseItem {
 interface ArticleRelatedCasesProps {
   query: string;
   topicLabel: string;
+}
+
+function cleanCaseSummary(raw: string | null, ref: string): string {
+  if (!raw) return 'Published Financial Ombudsman determination. Click to inspect full reasoning and final award.';
+  const cleaned = raw
+    .replace(new RegExp(`^\\s*${ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`, 'i'), '')
+    .replace(/^(?:The\s+)?complaint\s*[:\-]?\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || 'Published Financial Ombudsman determination. Click to inspect full reasoning and final award.';
 }
 
 export function ArticleRelatedCases({ query, topicLabel }: ArticleRelatedCasesProps) {
@@ -49,62 +59,83 @@ export function ArticleRelatedCases({ query, topicLabel }: ArticleRelatedCasesPr
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0f1f4f]">
-          <Scale className="h-3.5 w-3.5 text-[#c9971a]" aria-hidden="true" />
-          Live Related FOS Cases
-        </p>
-        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-          Live DB
-        </span>
+      <div className="flex items-start gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0f1f4f] text-[#f5daa3] shadow-sm">
+          <Scale className="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#08162f]">
+              Related FOS Decisions
+            </h2>
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+              Live Corpus
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-4 text-slate-600">
+            Real Financial Ombudsman rulings on <strong>{topicLabel}</strong>. Click any case to read the full reasoning and final award.
+          </p>
+        </div>
       </div>
-      <p className="mt-1 text-[11px] leading-4 text-slate-500">
-        Real published Ombudsman decisions matching {topicLabel}. Click any decision to inspect full reasoning.
-      </p>
 
       {loading ? (
         <div className="flex items-center gap-2 py-6 text-xs text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin text-[#0f1f4f]" aria-hidden="true" />
-          Loading matching decisions...
+          Loading published Ombudsman decisions...
         </div>
       ) : cases.length === 0 ? (
-        <p className="py-4 text-xs text-slate-500">No recent decisions matched this query.</p>
+        <p className="py-4 text-xs text-slate-500">No recent decisions matched this topic.</p>
       ) : (
-        <div className="mt-3 space-y-2">
+        <div className="mt-3.5 space-y-2.5">
           {cases.map((item) => {
             const upheld = item.outcome === 'upheld' || item.outcome === 'partially_upheld';
+            const summary = cleanCaseSummary(item.decisionSummary, item.decisionReference);
             return (
               <button
                 key={item.caseId}
                 type="button"
                 onClick={() => setSelectedCaseId(item.caseId)}
-                className="group block w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-[#0f1f4f]/30 hover:bg-white hover:shadow-sm"
+                className="group block w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-[#0f1f4f]/35 hover:bg-white hover:shadow-sm"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-[#0f1f4f] group-hover:underline">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0f1f4f] group-hover:underline">
+                    <FileText className="h-3 w-3 shrink-0 text-[#c9971a]" aria-hidden="true" />
                     {item.decisionReference}
                   </span>
                   <span
                     className={cn(
-                      'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold',
                       upheld ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
                     )}
                   >
+                    {upheld ? (
+                      <AlertCircle className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                    )}
                     {upheld ? 'Upheld' : 'Not upheld'}
                   </span>
                 </div>
-                <p className="mt-1 truncate text-xs font-semibold text-[#08162f]">
-                  {item.firmName || 'Published respondent firm'}
-                </p>
-                {item.decisionSummary && (
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-600">
-                    {item.decisionSummary}
+
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <p className="truncate text-xs font-semibold text-[#08162f]">
+                    {item.firmName || 'Published respondent firm'}
                   </p>
-                )}
-                <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
-                  <span>{item.decisionDate ? formatDate(item.decisionDate) : 'Published'}</span>
+                  {item.productGroup && (
+                    <span className="shrink-0 rounded bg-slate-200/70 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-600">
+                      {item.productGroup.slice(0, 18)}
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-slate-600">
+                  {summary}
+                </p>
+
+                <div className="mt-2 flex items-center justify-between border-t border-slate-200/60 pt-1.5 text-[10px] text-slate-500">
+                  <span>Decided {item.decisionDate ? formatDate(item.decisionDate) : 'recently'}</span>
                   <span className="inline-flex items-center gap-0.5 font-semibold text-[#0f1f4f]">
-                    Inspect <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    Read ruling <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                   </span>
                 </div>
               </button>

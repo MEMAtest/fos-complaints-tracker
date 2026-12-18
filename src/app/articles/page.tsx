@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         url: absoluteUrl('/images/journal/claims-handling.jpg'),
         width: 1200,
         height: 675,
-        alt: 'The RegComplaints Journal — UK Financial Ombudsman & FCA Briefings',
+        alt: 'The RegComplaints Journal: UK Financial Ombudsman & FCA Briefings',
       },
     ],
   },

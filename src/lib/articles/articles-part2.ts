@@ -180,7 +180,7 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     authorRole: 'Mortgages & Retail Lending',
     coverImage: '/images/journal/motor-lending.jpg',
     coverAlt: 'Editorial illustration of minimalist financial ledger arcs',
-    caseQuery: 'mortgage arrears forbearance interest rate',
+    caseQuery: 'mortgage arrears',
     keyTakeaways: [
       'Forbearance options under MCOB 13 must be tailored to individual household cashflow rather than offering rigid one-size-fits-all plans.',
       'Communication gaps around fixed-rate expiry and product-transfer windows remain a recurring uphold driver.',
@@ -455,7 +455,7 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     authorRole: 'Complaints Data & Operational Risk',
     coverImage: '/images/journal/board-governance.jpg',
     coverAlt: 'Editorial illustration of architectural glass prism and ascending trend curves',
-    caseQuery: 'administration processing error',
+    caseQuery: 'administration error',
     keyTakeaways: [
       'Replace catch-all tags with two-level taxonomies separating product journey stage from specific failure mode.',
       'Cross-tabulate internal root causes against FOS upheld rates to prioritise the highest-cost failure modes first.',

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock, Sparkles } from 'lucide-react';
 import { absoluteUrl } from '@/lib/insights/seo';
 import { MarketingHeader } from '@/components/marketing/marketing-header';
 import { FooterCta } from '@/components/marketing/footer-cta';
@@ -173,8 +173,16 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
           {/* Sticky Right Rail: Key Takeaways + Live Related FOS Cases + More Journal Briefings + Tool CTA */}
           <aside className="space-y-4 lg:sticky lg:top-20">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0f1f4f]">Key Takeaways</p>
-              <ul className="mt-3 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0f1f4f] text-[#f5daa3]">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#08162f]">Key Takeaways</h2>
+                  <p className="text-[11px] text-slate-500">Executive summary of this briefing</p>
+                </div>
+              </div>
+              <ul className="mt-3.5 space-y-2.5">
                 {article.keyTakeaways.map((point) => (
                   <li key={point} className="flex items-start gap-2 text-xs leading-5 text-slate-700">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0f1f4f]" aria-hidden="true" />
@@ -190,7 +198,15 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             {/* Related Journal Briefings right in the sidebar */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0f1f4f]">More From The Journal</p>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0f1f4f] text-[#f5daa3]">
+                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#08162f]">More From The Journal</h2>
+                    <p className="text-[11px] text-slate-500">Related regulatory briefings</p>
+                  </div>
+                </div>
                 <Link href="/articles" className="text-[11px] font-semibold text-[#0f1f4f] hover:underline">
                   All {ALL_ARTICLES.length}
                 </Link>
