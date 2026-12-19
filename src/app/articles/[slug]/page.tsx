@@ -2,7 +2,16 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Scale,
+  Sparkles,
+} from 'lucide-react';
 import { absoluteUrl } from '@/lib/insights/seo';
 import { MarketingHeader } from '@/components/marketing/marketing-header';
 import { FooterCta } from '@/components/marketing/footer-cta';
@@ -119,17 +128,29 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             {article.subtitle}
           </p>
 
-          <div className="mt-3.5 flex items-center gap-3 text-xs text-slate-500">
-            <span className="font-semibold text-[#08162f]">{article.author}</span>
-            <span>·</span>
-            <span>{article.authorRole}</span>
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-xs text-slate-500">
+              <span className="font-semibold text-[#08162f]">{article.author}</span>
+              <span>·</span>
+              <span>{article.authorRole}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {article.rulesCited.map((rule) => (
+                <span
+                  key={rule}
+                  className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0f1f4f]"
+                >
+                  {rule}
+                </span>
+              ))}
+            </div>
           </div>
         </header>
 
         {/* 2-Column Magazine Reading Layout: Main Briefing + Rich Live Evidence & Articles Sidebar */}
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
           <div className="min-w-0 space-y-6">
-            {/* Instant-loading 16:9 Cover Image (pre-compressed static CDN delivery) */}
+            {/* Instant-loading 16:9 Unique Cover Image */}
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm">
               <Image
                 src={article.coverImage}
@@ -142,7 +163,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
               />
             </div>
 
-            <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+            <article className="space-y-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
               <ArticleChart
                 title={article.chartTitle}
                 subtitle={article.chartSubtitle}
@@ -163,6 +184,71 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                   ))}
                 </section>
               ))}
+
+              {/* Worked Case Scenario Box */}
+              <section className="rounded-2xl border border-[#0f1f4f]/15 bg-[#f7f9fd] p-5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0f1f4f] text-[#f5daa3]">
+                    <Scale className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0f1f4f]">Worked Regulatory Scenario</p>
+                    <h3 className="text-sm font-semibold text-[#08162f]">{article.workedExample.title}</h3>
+                  </div>
+                </div>
+                <div className="mt-3.5 grid gap-3 md:grid-cols-3">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">The Situation</p>
+                    <p className="mt-1.5 text-xs leading-5 text-slate-700">{article.workedExample.scenario}</p>
+                  </div>
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-800">How FOS Assesses It</p>
+                    <p className="mt-1.5 text-xs leading-5 text-slate-800">{article.workedExample.ombudsmanView}</p>
+                  </div>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-800">What Firms Must Change</p>
+                    <p className="mt-1.5 text-xs leading-5 text-slate-800">{article.workedExample.firmTakeaway}</p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Actionable Firm Implementation Table */}
+              <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0f1f4f] text-[#f5daa3]">
+                    <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0f1f4f]">Operational Action Plan</p>
+                    <h3 className="text-sm font-semibold text-[#08162f]">What Your Team Should Do Next</h3>
+                  </div>
+                </div>
+
+                <div className="mt-3.5 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        <th className="py-2 pr-3">Owner</th>
+                        <th className="py-2 pr-3">Control / Concrete Action</th>
+                        <th className="py-2 text-right">Target</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {article.actionChecklist.map((row) => (
+                        <tr key={row.action}>
+                          <td className="whitespace-nowrap py-2.5 pr-3 font-semibold text-[#08162f]">{row.owner}</td>
+                          <td className="py-2.5 pr-3 leading-5 text-slate-700">{row.action}</td>
+                          <td className="whitespace-nowrap py-2.5 text-right">
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-[#0f1f4f]">
+                              {row.timeframe}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
 
               <p className="border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
                 Editorial note: Published by MEMA Consultants&apos; regulatory research desk for informational and benchmarking purposes. Historical Financial Ombudsman outcomes inform research and governance; they are not legal advice or individual outcome predictions.

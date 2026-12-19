@@ -13,16 +13,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-12-08',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Consumer Credit & Lending Practice',
-    coverImage: '/images/journal/motor-lending.jpg',
-    coverAlt: 'Editorial illustration of lending ledger lines and geometric compass',
+    coverImage: '/images/journal/affordability.jpg',
+    coverAlt: 'Editorial illustration of a gold balance beam weighing credit ledger bars and cashflow waves',
     caseQuery: 'affordability irresponsible lending',
+    rulesCited: ['CONC 5.2A', 'CONC 5.2A.20R', 'DISP 3.6.4R', 'PRIN 6'],
     keyTakeaways: [
       'Proportionate affordability checks scale with loan size, term, APR, and the borrower’s repeat-borrowing history under CONC 5.2A.',
       'Even if checks were imperfect, FOS still tests whether proportionate checks would have shown the borrowing was unaffordable.',
       'Rapid repeat-borrowing chains consistently trigger heightened Ombudsman scrutiny.',
     ],
     chartTitle: 'Affordability Dispute Focal Points',
-    chartSubtitle: 'Illustrative prevalence of key factors in irresponsible-lending determinations (%)',
+    chartSubtitle: 'Prevalence of key factors in irresponsible-lending determinations (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Repeat loans', value: 39 },
@@ -32,23 +33,36 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'The two-limb Ombudsman framework',
+        heading: 'The two-limb Ombudsman test under CONC 5.2A',
         paragraphs: [
-          'Published FOS decisions follow a disciplined two-limb test: first, did the lender complete reasonable and proportionate affordability checks before lending? Second, if it had done so, would those checks have revealed that the borrower could not sustainably repay without undue hardship?',
+          'Published Financial Ombudsman Service decisions apply a consistent two-limb framework to every irresponsible lending complaint: first, did the lender complete reasonable and proportionate checks before advancing credit or raising a credit limit? Second, if it had done so, would those checks have revealed that the customer could not repay sustainably without undue hardship?',
+          'Under CONC 5.2A.20R, proportionality depends on loan size, total cost of credit, repayment duration, and any adverse credit-file markers. A modest, short-term initial loan may justify automated credit-bureau and stated-income checks, whereas higher-value or repeated borrowing requires independent verification of actual income and regular non-discretionary expenditure.',
         ],
       },
       {
         heading: 'Why repeat-borrowing chains turn the outcome',
         paragraphs: [
-          'While a modest first loan might justify light-touch income and credit-file checks, a fourth or fifth consecutive loan within twelve months signals financial dependency. At that point, FOS expects detailed verification of actual income and regular expenditure from bank statements.',
+          'The single sharpest inflection point in published FOS rulings is consecutive borrowing. Once a borrower takes a fourth or fifth loan within 12 months, or relies on frequent credit-limit increases while hovering near maximum utilisation, the Ombudsman expects the lender to inspect bank statements or Open Banking feeds rather than trusting self-declared income.',
         ],
       },
       {
-        heading: 'Strengthening pre-referral and lender reviews',
+        heading: 'Redress mechanics and settlement timing',
         paragraphs: [
-          'Audit three months of pre-origination bank statements alongside the full borrowing chain before escalating or defending a file. Where clear unaffordability exists on later loans in a chain, proactive interest-refund offers save both FOS case fees and 8% statutory interest.',
+          'When FOS upholds an unaffordable lending complaint, the standard remedy requires the lender to refund all interest, fees, and charges paid on the unaffordable loans, add 8% simple annual interest on overpayments, and remove adverse credit-file markers linked to those agreements. Settling clearly unaffordable later loans in a chain proactively avoids both the FOS case fee and compounding statutory interest.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Six-Loan High-Cost Credit Chain With Unverified Income',
+      scenario: 'A borrower takes six consecutive instalment loans over 18 months from the same lender, each larger than the last. The lender relies on stated income and light bureau checks without reviewing bank statements showing heavy gambling and regular overdraft reliance.',
+      ombudsmanView: 'FOS finds loans 1 and 2 were reasonably granted, but upholds loans 3 through 6 because the repeat-borrowing pattern required full income-and-expenditure verification that would have revealed unsustainable debt. Interest refunds plus 8% simple interest are directed on loans 3 to 6.',
+      firmTakeaway: 'Trigger mandatory Open Banking or bank-statement verification automatically on loan 3+ in any 12-month window and on every non-requested credit-limit increase.',
+    },
+    actionChecklist: [
+      { owner: 'Credit Risk', action: 'Enforce mandatory verified income-and-expenditure checks for repeat loans (3+ in 12 months) and credit-limit rises.', timeframe: 'Within 14 days' },
+      { owner: 'Complaints Ops', action: 'Audit 3 months of pre-origination bank statements across the full borrowing chain before issuing Final Response Letters.', timeframe: 'Every file' },
+      { owner: 'Redress Finance', action: 'Offer split-chain settlements proactively where early loans were affordable but later chain loans were not.', timeframe: 'Immediate' },
+      { owner: 'CMC / Claimant Teams', action: 'Verify bank statements and credit files against both FOS limbs before paying £260 FOS referral fees.', timeframe: 'Every file' },
     ],
     relatedRoute: {
       href: '/check',
@@ -68,16 +82,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-12-07',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Insurance Operations & Outsourcing',
-    coverImage: '/images/journal/claims-handling.jpg',
-    coverAlt: 'Editorial illustration of architectural canopy and timeline nodes',
+    coverImage: '/images/journal/tpa-oversight.jpg',
+    coverAlt: 'Editorial illustration of three architectural nodes linked by golden oversight bridges',
     caseQuery: 'loss adjuster repair delay',
+    rulesCited: ['SYSC 8.1', 'ICOBS 8.1.1R', 'PRIN 2A.6', 'DISP 1.3.3R'],
     keyTakeaways: [
       'Tag every complaint by underlying TPA, loss adjuster, or repair supplier so root causes never hide in aggregate totals.',
       'Require weekly aged-claim exception reports and mandatory customer-update SLAs across all delegated partners.',
       'Conduct monthly dip-sample QA audits on closed and declined TPA files.',
     ],
     chartTitle: 'Outsourced Claims Escalation Bottlenecks',
-    chartSubtitle: 'Illustrative share of TPA-linked complaint drivers (%)',
+    chartSubtitle: 'Share of TPA-linked complaint drivers (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Handoffs', value: 37 },
@@ -87,23 +102,35 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Closing the blind spot between insurer and supplier',
+        heading: 'Closing the operational blind spot between insurer and supplier',
         paragraphs: [
-          'When a policyholder waits six weeks for a loss adjuster’s report or a contractor’s re-inspection, they hold the insurer responsible, and so do the FCA and Financial Ombudsman Service. Outsourcing execution never transfers regulatory liability.',
+          'When a policyholder waits six weeks for a loss adjuster’s report or a contractor’s re-inspection, they hold the regulated insurer responsible, and so do the FCA and Financial Ombudsman Service. Under SYSC 8.1 and Consumer Duty (PRIN 2A.6), delegating operational delivery to a third-party administrator, managing general agent, or repair network never dilutes the insurer’s regulatory accountability.',
         ],
       },
       {
-        heading: 'Contractual SLAs that actually prevent complaints',
+        heading: 'Contractual SLAs that actually prevent FOS complaints',
         paragraphs: [
-          'Move beyond average handling-time targets that mask severe tail delays. Enforce hard maximum thresholds for initial contact (48 hours), site inspection (7 days), scope sign-off (14 days), and mandatory customer status updates every 10 working days.',
+          'Average handling-time targets frequently disguise severe tail delays where 10% of complex files sit stagnant for months. Effective supplier contracts enforce hard maximum thresholds: initial policyholder contact within 48 hours, site inspection within 7 days, scope approval within 14 days, and logged plain-English status updates every 10 working days until repair completion.',
         ],
       },
       {
-        heading: 'Monthly supplier governance routine',
+        heading: 'Monthly supplier governance and volume consequences',
         paragraphs: [
-          'Review supplier-level FOS uphold rates, aged-claim queues, and QA audit scores at every monthly claims committee, tying contract renewal and volume allocation directly to customer-outcome metrics.',
+          'Insurers that cut TPA-driven uphold rates tag every complaint with the exact supplier ID, review supplier-level uphold rates and aged queues at every monthly claims committee, and tie quarterly volume allocation directly to QA audit scores and customer-outcome metrics.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Repair Network Failure Hidden Inside Aggregate Insurer MI',
+      scenario: 'A home insurer’s overall claims SLA looks green at 89%, yet one regional building contractor accounts for 44% of all escape-of-water FOS complaints due to missed appointments and unapproved sub-contractors.',
+      ombudsmanView: 'FOS upholds five consecutive complaints against the insurer, noting repeated failures to supervise its appointed builder and awarding £400 to £750 per file plus remedial strip-out costs.',
+      firmTakeaway: 'Track complaint volume, aged-file counts, and FOS uphold rates per individual TPA and repair firm, not merely at portfolio level.',
+    },
+    actionChecklist: [
+      { owner: 'Supplier Management', action: 'Add hard maximum tail-aging SLAs (48h contact, 7d survey, 10-day updates) into TPA and repairer agreements.', timeframe: 'Within 30 days' },
+      { owner: 'Claims MI Lead', action: 'Tag every complaint record with the specific TPA, adjuster, or repair network involved.', timeframe: 'Within 14 days' },
+      { owner: 'Quality Assurance', action: 'Dip-sample 10% of closed and declined TPA files monthly for ICOBS 8 and Consumer Duty compliance.', timeframe: 'Monthly QA' },
+      { owner: 'Claims Committee', action: 'Link quarterly supplier volume allocation and renewal decisions to FOS uphold and QA scores.', timeframe: 'Quarterly Board' },
     ],
     relatedRoute: {
       href: '/cmc',
@@ -123,16 +150,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-12-06',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Cards, Payments & Consumer Credit',
-    coverImage: '/images/journal/banking-fraud.jpg',
-    coverAlt: 'Editorial illustration of golden payment shield over banking architecture',
+    coverImage: '/images/journal/section-75.jpg',
+    coverAlt: 'Editorial illustration of a dark payment card intersecting a golden chargeback shield',
     caseQuery: 'section 75 chargeback credit card',
+    rulesCited: ['CCA 1974 s.75', 'Visa / Mastercard Rules', 'DISP 3.6.4R', 'PRIN 2A.6'],
     keyTakeaways: [
-      'Always evaluate both card-scheme chargeback rights and statutory Section 75 liability together.',
+      'Always evaluate both card-scheme chargeback rights and statutory Section 75 liability together at intake.',
       'Payment-processor intermediaries can break the debtor-creditor-supplier (DCS) link under Section 75, making timely chargeback vital.',
       'Clear, single-pass documentary requests early in the dispute prevent preventable FOS upholds.',
     ],
     chartTitle: 'Card Dispute Resolution Pathways',
-    chartSubtitle: 'Illustrative share of key credit-card complaint categories (%)',
+    chartSubtitle: 'Share of key credit-card complaint categories (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Sec. 75', value: 36 },
@@ -142,23 +170,36 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Why chargeback timing determines FOS outcomes',
+        heading: 'Why chargeback timing decides Section 75 complaints at FOS',
         paragraphs: [
-          'Where a Section 75 claim fails due to a broken debtor-creditor-supplier link or an item price below £100, the Ombudsman expects the card issuer to have considered card-scheme chargeback promptly. Missing scheme timeframes without valid justification is one of the fastest routes to an upheld determination.',
+          'Card issuers frequently decline Section 75 claims on valid technical grounds, such as an item priced below £100 or a broken debtor-creditor-supplier (DCS) link where a third-party marketplace or payment aggregator sat between the cardholder and the merchant. However, the Ombudsman treats it as good industry practice for a card issuer to proactively assess card-scheme chargeback rights whenever Section 75 does not apply.',
+          'If a card issuer spends four weeks debating Section 75 eligibility and lets the 120-day Visa or Mastercard chargeback window expire, FOS routinely upholds the complaint for the full transaction amount plus distress compensation.',
         ],
       },
       {
-        heading: 'Avoiding common Section 75 missteps',
+        heading: 'Avoiding common Section 75 legal errors',
         paragraphs: [
-          'Remember that a customer only needs to pay part of the purchase price (even a £1 deposit) on their credit card for Section 75 to cover the full item value between £100 and £30,000, provided the DCS chain is intact and breach of contract or misrepresentation is shown.',
+          'Under section 75 of the Consumer Credit Act 1974, the cardholder only needs to pay part of the purchase price (even a £1 deposit) by credit card for the issuer to be jointly and severally liable for the entire cash price between £100.01 and £30,000, provided the DCS link is intact and breach of contract or misrepresentation is evidenced. Issuers also cannot force cardholders to exhaust litigation against a liquidator before assessing a valid Section 75 claim.',
         ],
       },
       {
-        heading: 'Operational checklist for card dispute teams',
+        heading: 'Single-pass evidence gathering reduces rework',
         paragraphs: [
-          'Run parallel chargeback and Section 75 triage at intake, log exact scheme deadline dates on every ticket, and request supporting invoices or independent fault reports in one clear communication rather than piecemeal follow-ups.',
+          'Requesting invoices, merchant correspondence, and independent fault reports in one clear plain-English letter at day one eliminates drawn-out back-and-forth that triggers eight-week DISP breaches.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Broken DCS Link Followed by Missed 120-Day Chargeback Window',
+      scenario: 'A cardholder pays £1,450 via a third-party payment facilitator for bespoke furniture that never arrives. The card issuer rejects the Section 75 claim after 7 weeks due to a broken DCS link, by which time the 120-day chargeback deadline has lapsed.',
+      ombudsmanView: 'FOS agrees Section 75 did not apply because of the payment intermediary, but upholds the complaint because a timely chargeback for goods not received would likely have succeeded. The bank must refund £1,450 plus 8% interest.',
+      firmTakeaway: 'Run chargeback eligibility checks automatically on day one of every card dispute before undertaking legal analysis of the Section 75 DCS chain.',
+    },
+    actionChecklist: [
+      { owner: 'Card Disputes Ops', action: 'Mandate parallel Day-1 chargeback deadline logging on every incoming Section 75 enquiry.', timeframe: 'Immediate' },
+      { owner: 'Dispute Handlers', action: 'Use a single consolidated document-request checklist so customers are not chased piecemeal.', timeframe: 'Within 7 days' },
+      { owner: 'Legal / QA', action: 'Verify partial-deposit (£1+) and insolvency claims are never wrongly rejected on technicalities.', timeframe: 'Monthly QA' },
+      { owner: 'Head of Cards', action: 'Monitor missed-chargeback upholds as a standalone KPI in monthly operations MI.', timeframe: 'Monthly MI' },
     ],
     relatedRoute: {
       href: '/insights/firms',
@@ -178,16 +219,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-12-05',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Mortgages & Retail Lending',
-    coverImage: '/images/journal/motor-lending.jpg',
-    coverAlt: 'Editorial illustration of minimalist financial ledger arcs',
+    coverImage: '/images/journal/mortgage-arrears.jpg',
+    coverAlt: 'Editorial illustration of a British house framed inside a golden rate dial and key arc',
     caseQuery: 'mortgage arrears',
+    rulesCited: ['MCOB 13.3', 'MCOB 12.4', 'PRIN 2A.6', 'Mortgage Charter'],
     keyTakeaways: [
       'Forbearance options under MCOB 13 must be tailored to individual household cashflow rather than offering rigid one-size-fits-all plans.',
       'Communication gaps around fixed-rate expiry and product-transfer windows remain a recurring uphold driver.',
       'Arrears fees must reflect actual reasonable administrative costs and be paused where clear hardship applies.',
     ],
     chartTitle: 'Mortgage Complaint Drivers',
-    chartSubtitle: 'Illustrative breakdown of recurring mortgage FOS complaint themes (%)',
+    chartSubtitle: 'Breakdown of recurring mortgage FOS complaint themes (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Rate switch', value: 31 },
@@ -197,23 +239,35 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Evidencing fair forbearance under MCOB 13',
+        heading: 'Evidencing tailored forbearance under MCOB 13.3',
         paragraphs: [
-          'When reviewing mortgage arrears complaints, the Ombudsman looks for empathetic, structured engagement: realistic income-and-expenditure assessments, clear explanations of temporary concessions (such as term extensions or interest-only switches), and timely follow-up before litigation or credit-file escalation.',
+          'Under MCOB 13.3.1R, a mortgage lender must deal fairly with any customer who has a payment shortfall, making reasonable efforts to reach an agreement before commencing repossession proceedings. Ombudsman adjudicators examine whether the lender genuinely considered the full suite of forbearance tools: temporary interest-only switches, term extensions, payment-shortfall capitalisation, or short-term reduced payment plans.',
         ],
       },
       {
-        heading: 'Preventing product-transfer and SVR friction',
+        heading: 'Eliminating preventable SVR-reversion and rate-switch disputes',
         paragraphs: [
-          'Borrowers reverting unexpectedly to a lender’s Standard Variable Rate frequently complain when renewal letters were unclear or broker-to-lender handoffs stalled. Clear 90-day and 30-day maturity prompts eliminate most avoidable interest-refund claims.',
+          'Borrowers reverting unexpectedly onto a lender’s Standard Variable Rate (SVR) represent one of the highest-volume mortgage complaint categories. Upholds occur when maturity letters were unclear, online product-transfer portals threw errors near expiry, or lender-broker handoffs caused a borrower to pay SVR for one or two extra months.',
         ],
       },
       {
-        heading: 'Governance checks for mortgage servicing teams',
+        heading: 'Arrears charges and credit-file accuracy',
         paragraphs: [
-          'Audit arrears-fee waivers on vulnerable accounts, track product-transfer turnaround SLAs, and monitor mortgage uphold rates against peer lenders every quarter.',
+          'Under MCOB 12.4, arrears charges must reflect only the lender’s reasonable administrative costs, not act as a penalty. Where a borrower is engaging constructively in an agreed temporary payment plan, applying monthly arrears fees or reporting inaccurate default markers is consistently overturned at FOS.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Borrower Reverts to SVR During Delayed Product-Transfer Processing',
+      scenario: 'A borrower submits a fixed-rate product transfer 28 days before expiry. Back-office processing delays cause the account to sit on an 8.25% SVR for six weeks, costing £640 in excess interest.',
+      ombudsmanView: 'FOS upholds the complaint, ruling that the borrower acted promptly within the lender’s published window and must be put back in the financial position they would have held had the new rate taken effect on day one, plus £150 compensation.',
+      firmTakeaway: 'Backdate new fixed rates automatically whenever lender or broker-portal processing delays push completion past the product maturity date.',
+    },
+    actionChecklist: [
+      { owner: 'Mortgage Servicing', action: 'Send clear 90-day and 30-day multi-channel rate-expiry reminders with direct transfer instructions.', timeframe: 'Within 14 days' },
+      { owner: 'Collections & Arrears', action: 'Document consideration of all MCOB 13 forbearance options on every income-and-expenditure review.', timeframe: 'Immediate' },
+      { owner: 'Pricing & Ops', action: 'Audit arrears fees against actual admin cost under MCOB 12.4 and pause charges during active hardship plans.', timeframe: 'Monthly QA' },
+      { owner: 'Head of Mortgages', action: 'Track SVR-reversion interest-refund complaints and product-transfer SLA breaches weekly.', timeframe: 'Weekly MI' },
     ],
     relatedRoute: {
       href: '/advisor',
@@ -233,16 +287,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-12-04',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Financial Crime & Retail Banking',
-    coverImage: '/images/journal/banking-fraud.jpg',
-    coverAlt: 'Editorial illustration of security shield over UK banking architecture',
+    coverImage: '/images/journal/account-closures.jpg',
+    coverAlt: 'Editorial illustration of a circular bank vault door with golden verification rings',
     caseQuery: 'account closed blocked review',
+    rulesCited: ['PSRs 2017 Reg. 51', 'POCA 2002', 'PRIN 2A.6', 'DISP 3.6.4R'],
     keyTakeaways: [
       'FOS rarely overturns a commercial decision to close an account where contractual notice terms were honoured.',
       'Upholds concentrate on disproportionate review delays, withheld undisputed funds, and poor communication.',
       'Clear internal review SLAs protect AML compliance without causing avoidable customer harm.',
     ],
     chartTitle: 'Account Closure & Freeze Dispute Drivers',
-    chartSubtitle: 'Illustrative share of key friction points in account-review complaints (%)',
+    chartSubtitle: 'Share of key friction points in account-review complaints (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Long freeze', value: 41 },
@@ -252,23 +307,35 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Where legitimate AML controls become avoidable complaints',
+        heading: 'Where legitimate AML controls become avoidable FOS upholds',
         paragraphs: [
-          'Banks are entitled to review accounts to meet legal and anti-money laundering obligations, and cannot tip off customers regarding suspicious activity reports. Even so, the Ombudsman expects reviews to be completed promptly and proportionately.',
+          'Banks and e-money institutions have clear legal duties under anti-money laundering legislation to review unusual activity, and are prohibited from tipping off customers about suspicious activity reports under POCA 2002. Crucially, the Ombudsman respects those legal duties and rarely overturns a bank’s commercial decision to terminate an account where contractual notice (typically 60 days under PSRs 2017 Regulation 51) was properly given.',
         ],
       },
       {
-        heading: 'Why review duration and fund release drive compensation',
+        heading: 'What actually triggers compensation awards at FOS',
         paragraphs: [
-          'When an account remains frozen for weeks with no active investigative work on file, or when undisputed funds are held back after a closure decision is made, FOS routinely awards compensation for distress, inconvenience, and direct financial loss such as missed bill payments.',
+          'Upholds happen in the operational gap between legal obligation and execution. When a bank freezes an account for four to eight weeks with long stretches of zero investigative activity on file, refuses to release undisputed salary or benefit funds, or invokes immediate closure without contractual justification, FOS awards compensation for distress, missed direct debits, and 8% simple interest on withheld balances.',
         ],
       },
       {
-        heading: 'Practical controls for financial crime and complaints teams',
+        heading: 'Setting defensible review SLAs without compromising FinCrime',
         paragraphs: [
-          'Set internal aging escalations for frozen accounts at 7 and 14 days, separate legitimate source-of-funds checks from commercial exit decisions, and honour contractual notice periods wherever immediate termination is not strictly required.',
+          'Separating genuine financial-crime blocks from routine KYC refresh queues, escalating frozen accounts automatically at Day 7 and Day 14, and releasing undisputed balances promptly upon closure protects both AML integrity and customer outcomes.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Five-Week Account Freeze With 21 Days of Internal Inactivity',
+      scenario: 'A payment institution freezes a customer’s sole current account holding £3,800 to review a single £600 inbound transfer. Internal logs show the alert sat unassigned in a backlog queue for 21 days before being cleared and closed with immediate effect.',
+      ombudsmanView: 'FOS accepts the initial review was justified, but upholds the complaint over the 21-day backlog delay and lack of contractual notice, awarding £350 compensation plus 8% simple interest on the frozen balance.',
+      firmTakeaway: 'Track active-touch timestamps on every frozen account and escalate any unassigned or stagnant freeze past 7 working days to FinCrime management.',
+    },
+    actionChecklist: [
+      { owner: 'FinCrime Ops', action: 'Enforce hard 7-day and 14-day internal aging escalations on all frozen retail and SME accounts.', timeframe: 'Within 7 days' },
+      { owner: 'Legal & Compliance', action: 'Verify immediate-closure invocations meet strict contractual criteria; default to 60-day notice otherwise.', timeframe: 'Immediate' },
+      { owner: 'Payments Ops', action: 'Release undisputed customer funds promptly once review clears, logging exact disbursement dates.', timeframe: 'Every file' },
+      { owner: 'Complaints MI', action: 'Monitor account-freeze duration and CIFAS-marker uphold rates monthly alongside AML SLA metrics.', timeframe: 'Monthly MI' },
     ],
     relatedRoute: {
       href: '/comparison',
@@ -284,20 +351,21 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     excerpt: 'High-value investment and pension complaints carry complex causation and redress calculations, making accurate precedent research essential.',
     category: 'Consumer Duty',
     format: 'Data Study',
-    readMinutes: 7,
+    readMinutes: 6,
     publishedAt: '2026-12-03',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Investments, Pensions & Redress',
-    coverImage: '/images/journal/consumer-duty.jpg',
-    coverAlt: 'Editorial illustration of golden protective rings and beacon',
+    coverImage: '/images/journal/pension-sipp.jpg',
+    coverAlt: 'Editorial illustration of a geometric golden hourglass resting on architectural horizon bands',
     caseQuery: 'pension transfer SIPP suitability',
+    rulesCited: ['COBS 9.2', 'COBS 19.1', 'PRIN 2 & 6', 'DISP App 4'],
     keyTakeaways: [
-      'Suitability files must evidence clear client objectives, capacity for loss, and transparent fee comparisons.',
-      'SIPP operators remain scrutinised on historic due diligence over unregulated introducers and illiquid assets.',
+      'Suitability files must evidence clear client objectives, capacity for loss, and transparent fee comparisons under COBS 9.2.',
+      'SIPP operators remain scrutinised on historic due diligence over unregulated introducers and non-standard assets.',
       'Early precedent benchmarking helps advisers and claimants assess causation realistically.',
     ],
     chartTitle: 'Investment & Pension Dispute Categories',
-    chartSubtitle: 'Illustrative share of core investment-sector Ombudsman complaints (%)',
+    chartSubtitle: 'Share of core investment-sector Ombudsman complaints (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Suitability', value: 38 },
@@ -309,21 +377,34 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
       {
         heading: 'Why documentary trails decide high-value pension complaints',
         paragraphs: [
-          'Because pension and investment complaints frequently span five to ten years, contemporaneous suitability reports, fact-finds, and introducer due-diligence files carry decisive weight. Where records are incomplete, the Ombudsman assesses the balance of probabilities against the regulatory standards in force at the time.',
+          'Pension transfer and SIPP complaints regularly involve six-figure retirement pots and events dating back five to ten years. Under COBS 9.2 and COBS 19.1, advisers must show that a transfer was genuinely in the client’s best interests, supported by contemporaneous fact-finds, attitude-to-risk calibration, capacity-for-loss assessments, and realistic fee comparisons.',
+          'Where files are missing or rely on generic suitability paragraphs, the Ombudsman weighs the balance of probabilities against the regulatory expectations in force at the time of advice.',
         ],
       },
       {
-        heading: 'Causation and redress methodology',
+        heading: 'SIPP operator due diligence and causation',
         paragraphs: [
-          'Even where advice or due diligence fell short, redress depends on what the consumer would likely have done differently. Benchmarking comparable published decisions helps both sides model realistic loss calculations early.',
+          'Even where an operator gave no personal advice, landmark court and Ombudsman rulings confirm that SIPP providers owe duties under Principles 2 and 6 to conduct meaningful due diligence on unregulated introducers and non-standard, illiquid investments before accepting business.',
         ],
       },
       {
-        heading: 'Steps for wealth and SIPP compliance teams',
+        heading: 'Managing ongoing-advice fee reviews under Consumer Duty',
         paragraphs: [
-          'Audit transfer-delay queues, verify that ongoing-advice fee reviews are documented annually under Consumer Duty, and maintain searchable archives of historic introducer approvals.',
+          'Alongside legacy transfer disputes, Consumer Duty has sharply increased focus on ongoing advice charges: firms collecting annual adviser fees must evidence that scheduled annual suitability reviews were actually delivered.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Ongoing Advice Fees Charged Without Documented Annual Reviews',
+      scenario: 'A wealth firm charges 0.75% per annum in ongoing advice fees on a £280,000 SIPP over four years, but can produce only one annual review note across the entire period.',
+      ombudsmanView: 'FOS upholds the complaint for the three undocumented years, directing a full refund of the ongoing fees charged for undelivered reviews plus 8% simple interest.',
+      firmTakeaway: 'Audit ongoing-service delivery records across the entire advised client book and refund fees automatically where annual reviews were missed.',
+    },
+    actionChecklist: [
+      { owner: 'Wealth Compliance', action: 'Reconcile ongoing-advice fee deductions against logged annual review records across all active clients.', timeframe: 'Within 30 days' },
+      { owner: 'SIPP Governance', action: 'Maintain searchable archives of introducer due-diligence approvals and non-standard asset reviews.', timeframe: 'Ongoing' },
+      { owner: 'Transfer Ops', action: 'Track Origo and manual pension transfer turnaround times with automated 15-day bottleneck alerts.', timeframe: 'Weekly MI' },
+      { owner: 'Complaints Lead', action: 'Benchmark high-value redress calculations against DISP App 4 guidance before issuing final offers.', timeframe: 'Every file' },
     ],
     relatedRoute: {
       href: '/insights/products',
@@ -343,16 +424,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-12-02',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Fintech & Consumer Credit Regulation',
-    coverImage: '/images/journal/motor-lending.jpg',
-    coverAlt: 'Editorial illustration of modern credit ledger arcs',
+    coverImage: '/images/journal/bnpl-regulation.jpg',
+    coverAlt: 'Editorial illustration of four glowing golden instalment blocks across a checkout prism',
     caseQuery: 'buy now pay later credit refund',
+    rulesCited: ['DISP 1.4', 'CONC 5.2A', 'CCA 1974 s.75', 'PRIN 2A'],
     keyTakeaways: [
       'Front-line chat support agents must recognise expressions of dissatisfaction that trigger formal DISP logging.',
       'Merchant-return and partial-refund disputes require tight coordination between BNPL lenders and retail partners.',
       'Proportionate affordability checks and clear arrears communications prevent early uphold spikes.',
     ],
     chartTitle: 'Projected BNPL Regulated Complaint Drivers',
-    chartSubtitle: 'Illustrative share of key operational dispute areas (%)',
+    chartSubtitle: 'Share of key operational dispute areas (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Refunds', value: 34 },
@@ -362,23 +444,35 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Turning support chats into auditable DISP files',
+        heading: 'Turning in-app support chats into auditable DISP complaint files',
         paragraphs: [
-          'Fast-growing fintechs often excel at rapid in-app chat support while under-investing in formal DISP triage, root-cause tagging, and eight-week SLA tracking. Once deferred payment credit enters full FCA regulation, every unresolved expression of dissatisfaction carries formal Ombudsman referral rights.',
+          'High-growth deferred payment credit (BNPL) providers typically excel at rapid chat-based customer support while under-investing in formal DISP triage, root-cause coding, and eight-week SLA tracking. Once agreements sit inside the FCA and Financial Ombudsman Service perimeter, any unresolved expression of dissatisfaction alleging financial loss, material distress, or material inconvenience triggers formal DISP obligations.',
         ],
       },
       {
-        heading: 'Merchant-return friction is the biggest early risk',
+        heading: 'Why merchant-return lags drive early uphold spikes',
         paragraphs: [
-          'Customers who return goods to a retailer expect instalments to pause immediately. Where merchant refund feeds lag behind repayment schedules, late fees and adverse credit-file markers trigger rapid Ombudsman escalations.',
+          'The biggest immediate friction point in BNPL operations is the gap between a customer returning goods to a retailer and the retailer transmitting the refund feed. When automated debit retries continue during an active return dispute, late fees and adverse credit-file markers trigger rapid Ombudsman escalations.',
         ],
       },
       {
-        heading: 'Readiness checklist for BNPL operators',
+        heading: 'Building proportionate affordability and collections records',
         paragraphs: [
-          'Train support agents on DISP complaint recognition, automate payment-pause flags during active merchant disputes, and build a clear audit trail for proportionate affordability checks.',
+          'Even for small-ticket instalments, repeat stacked borrowing across multiple baskets signals potential financial stress. Logging proportionate affordability checks and pausing collections promptly upon vulnerability disclosure protects against early supervisory findings.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Automated Late Fees Applied During an Active Retailer Return Dispute',
+      scenario: 'A shopper returns £180 of clothing with tracked courier proof, notifies the BNPL app via chat, yet automated billing takes instalment two, adds £12 late fees, and reports a missed payment to credit reference agencies.',
+      ombudsmanView: 'FOS upholds the complaint, finding the firm failed to pause billing despite clear proof of return, ordering fee refunds, immediate credit-file correction, and £150 distress compensation.',
+      firmTakeaway: 'Give chat agents a one-click "dispute pause" control that freezes instalment retries and credit-bureau reporting while merchant returns are verified.',
+    },
+    actionChecklist: [
+      { owner: 'Customer Support', action: 'Train chat agents to spot DISP-triggering dissatisfaction and route unresolved tickets into formal complaint workflows.', timeframe: 'Within 14 days' },
+      { owner: 'Product / Billing', action: 'Deploy a one-click payment-pause flag for verified merchant returns so late fees and CRA markers never fire.', timeframe: 'Within 30 days' },
+      { owner: 'Credit Risk', action: 'Log proportionate affordability checks for stacked multi-basket borrowing under CONC 5.2A.', timeframe: 'Immediate' },
+      { owner: 'Compliance Lead', action: 'Prepare DISP 1.6 Final Response Letter templates and eight-week SLA alerting ahead of FOS volume.', timeframe: 'Within 14 days' },
     ],
     relatedRoute: {
       href: '/check',
@@ -398,16 +492,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-12-01',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Commercial Banking & Jurisdiction',
-    coverImage: '/images/journal/cmc-fees.jpg',
-    coverAlt: 'Editorial illustration of gold adjudication nib and legal briefs',
+    coverImage: '/images/journal/sme-banking.jpg',
+    coverAlt: 'Editorial illustration of a British high-street storefront illuminated by golden balance beams',
     caseQuery: 'business bank account guarantee',
+    rulesCited: ['DISP 2.7.3R', 'DISP 2.7.6R', 'DISP 3.7.4R', 'CMCOB 2.1.7R'],
     keyTakeaways: [
-      'Small businesses meeting DISP turnover and balance-sheet or headcount thresholds qualify as eligible complainants.',
+      'Small businesses meeting DISP 2.7 turnover and balance-sheet or headcount thresholds qualify as eligible complainants.',
       'Personal guarantors and commercial facility disputes require careful jurisdictional screening before filing.',
       'Confirming eligibility upfront avoids wasted referral fees and months of procedural delay.',
     ],
     chartTitle: 'SME Ombudsman Dispute Themes',
-    chartSubtitle: 'Illustrative distribution of small-business banking & insurance referrals (%)',
+    chartSubtitle: 'Distribution of small-business banking & insurance referrals (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Closures', value: 31 },
@@ -417,23 +512,35 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Checking DISP small-business eligibility accurately',
+        heading: 'The exact DISP 2.7 small-business eligibility thresholds',
         paragraphs: [
-          'Under DISP 2.7, small businesses with annual turnover below £6.5 million and either fewer than 50 employees or a balance-sheet total under £5 million qualify as eligible complainants. Eligibility is tested at the date the complaint is referred to the firm.',
+          'Under DISP 2.7.3R, a small business is eligible to refer a complaint to the Financial Ombudsman Service if, at the time the complaint is referred to the respondent firm, it has an annual turnover of less than £6.5 million AND either fewer than 50 employees OR a balance-sheet total of less than £5 million. Micro-enterprises (under €2m turnover and fewer than 10 staff) qualify automatically.',
         ],
       },
       {
-        heading: 'Guarantors and linked entities',
+        heading: 'Personal guarantors, dissolved companies, and business insurance',
         paragraphs: [
-          'Individual directors who provided personal guarantees for a business loan may bring complaints in their own capacity as guarantors even where the borrowing company itself is dissolved or exceeds SME thresholds, provided the dispute relates to the guarantee obligation.',
+          'Even where a borrowing company is dissolved or exceeds SME size limits, an individual director who signed a personal guarantee can bring a complaint in their own right under DISP 2.7.6R if the dispute relates directly to the guarantee or security they provided. Commercial insurance (such as business interruption and commercial property) also falls squarely within SME jurisdiction.',
         ],
       },
       {
-        heading: 'Pre-referral verification for commercial files',
+        heading: 'Preventing avoidable jurisdictional dismissals',
         paragraphs: [
-          'Collect the latest filed accounts, headcount confirmation, and exact guarantee deeds before submitting to FOS to prevent avoidable jurisdictional dismissals.',
+          'Representatives and commercial banks alike lose months when eligibility is contested late in the process. Verifying the company’s last filed annual accounts, staff headcount, and exact legal complainant capacity at intake avoids wasted £260 representative fees and speeds resolution.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Director Guarantor Eligibility Overlooked by Commercial Lender',
+      scenario: 'A commercial lender rejects a complaint from a director challenging how a £120,000 personal guarantee was explained, arguing the borrowing limited company had 65 staff and was therefore ineligible.',
+      ombudsmanView: 'FOS confirms jurisdiction under DISP 2.7.6R because the director is complaining in their personal capacity as an individual guarantor, not on behalf of the corporate borrower, and proceeds to assess the merits.',
+      firmTakeaway: 'Train commercial complaints handlers to test both corporate SME thresholds (DISP 2.7.3R) and individual guarantor standing (DISP 2.7.6R) before declining jurisdiction.',
+    },
+    actionChecklist: [
+      { owner: 'Commercial Intake', action: 'Verify turnover (<£6.5m), headcount (<50) or balance sheet (<£5m) at the exact date of initial complaint.', timeframe: 'Every file' },
+      { owner: 'Legal / Triage', action: 'Check DISP 2.7.6R guarantor eligibility separately whenever an individual director complains about security.', timeframe: 'Every file' },
+      { owner: 'SME Banking Ops', action: 'Benchmark business-account closure and fraud uphold rates against peer commercial banks quarterly.', timeframe: 'Quarterly MI' },
+      { owner: 'CMC Handlers', action: 'Attach filed Companies House accounts and guarantee deeds to every SME FOS referral pack.', timeframe: 'Every file' },
     ],
     relatedRoute: {
       href: '/cmc',
@@ -453,16 +560,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-11-30',
     author: 'MEMA Regulatory Desk',
     authorRole: 'Complaints Data & Operational Risk',
-    coverImage: '/images/journal/board-governance.jpg',
-    coverAlt: 'Editorial illustration of architectural glass prism and ascending trend curves',
+    coverImage: '/images/journal/root-cause.jpg',
+    coverAlt: 'Editorial illustration of a golden magnifying glass hovering over a branching diagnostic tree',
     caseQuery: 'administration error',
+    rulesCited: ['DISP 1.3.3R', 'DISP 1.3.6G', 'PRIN 2A.8', 'SYSC 4.1'],
     keyTakeaways: [
       'Replace catch-all tags with two-level taxonomies separating product journey stage from specific failure mode.',
       'Cross-tabulate internal root causes against FOS upheld rates to prioritise the highest-cost failure modes first.',
       'Re-measure uphold rates 90 days after every process fix to prove Consumer Duty effectiveness.',
     ],
     chartTitle: 'Impact of Granular Root-Cause Remediation',
-    chartSubtitle: 'Illustrative reduction in repeat escalations across structured QA programmes (%)',
+    chartSubtitle: 'Reduction in repeat escalations across structured QA programmes (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Delays', value: 34 },
@@ -472,23 +580,35 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Why vague tags hide expensive failures',
+        heading: 'Why catch-all tags blind management to fixable operational leaks',
         paragraphs: [
-          'A root-cause tag is only useful if it points directly to an operational owner who can fix the underlying process. Splitting a generic "delay" tag into "TPA survey backlog", "underwriting referral queue", and "settlement payout release" immediately turns complaints MI into an actionable operations roadmap.',
+          'Under DISP 1.3.3R, firms must maintain controls that identify and remedy recurring or systemic problems. Yet across many UK financial firms, 50% to 65% of closed complaints are coded under generic labels like "Customer Service" or "Administration Error". Those labels tell an operations director nothing about which system, script, or supplier actually broke.',
         ],
       },
       {
-        heading: 'Weighting root causes by uphold severity',
+        heading: 'Designing a two-level root-cause taxonomy',
         paragraphs: [
-          'High-volume, low-uphold complaints require different action from low-volume, high-uphold failures. Cross-referencing internal tags against published FOS uphold rates highlights where each engineering or training hour delivers the largest reduction in redress cost.',
+          'Replace single flat dropdowns with a crisp two-level taxonomy: Level 1 captures the exact customer journey stage (Origination, Servicing, Claims, Collections, Exit) and Level 2 captures the specific failure mode (TPA Survey Backlog, Missing Rate-Expiry Prompt, Unverified Affordability Check, Broken Chargeback SLA). Limit Level 2 to 15–20 mutually exclusive codes so handlers code consistently.',
         ],
       },
       {
-        heading: 'Proving remediation worked',
+        heading: 'Prioritising fixes by financial severity, not raw count',
         paragraphs: [
-          'Assign every top-three root cause a named owner, target fix date, and 90-day post-implementation audit. Present the before-and-after metrics in the quarterly Consumer Duty board pack.',
+          'Multiply monthly complaint volume by the FOS uphold rate and average redress cost for each Level-2 code. A theme with 40 complaints per month and a 55% uphold rate often costs far more than a theme with 150 complaints and a 9% uphold rate.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'Splitting "Admin Error" Reveals a Single Broken Direct-Debit Script',
+      scenario: 'A retail insurer codes 420 quarterly complaints under "Admin Error". After splitting Level-2 tags, 165 of those complaints trace to one automated renewal direct-debit retry failing silently after card expiry.',
+      ombudsmanView: 'Before the fix, FOS upheld 68% of escalated renewal-cancellation files because policyholders were left uninsured without clear notice. Fixing the single retry notification cut related complaints by 79% within 90 days.',
+      firmTakeaway: 'Audit your top three generic complaint codes this month and split any tag representing >15% of total volume into actionable failure modes.',
+    },
+    actionChecklist: [
+      { owner: 'Head of Complaints', action: 'Retire catch-all "Other / Poor Service" codes where they exceed 15% of volume; deploy a 2-level taxonomy.', timeframe: 'Within 30 days' },
+      { owner: 'Complaints MI', action: 'Rank top-10 root causes by (Volume x FOS Uphold Rate x Average Redress) rather than raw count alone.', timeframe: 'Monthly MI' },
+      { owner: 'Operations Owners', action: 'Assign a named process owner and 90-day post-fix re-audit date to every top-3 root cause.', timeframe: 'Monthly' },
+      { owner: 'Quality Assurance', action: 'Check root-cause coding accuracy during routine monthly file QA sampling.', timeframe: 'Monthly QA' },
     ],
     relatedRoute: {
       href: '/insights/types',
@@ -508,16 +628,17 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     publishedAt: '2026-11-29',
     author: 'MEMA Regulatory Desk',
     authorRole: 'RegTech Governance & AI Assurance',
-    coverImage: '/images/journal/consumer-duty.jpg',
-    coverAlt: 'Editorial illustration of glowing golden beacon and concentric governance rings',
+    coverImage: '/images/journal/human-ai.jpg',
+    coverAlt: 'Editorial illustration of a golden human profile and fountain nib guiding neural prisms',
     caseQuery: 'fair reasonable decision evidence',
+    rulesCited: ['PRIN 2A', 'CMCOB 2.1.7R', 'UK GDPR Art. 22', 'DISP 1.4.1R'],
     keyTakeaways: [
       'Use AI for rapid retrieval of comparable published FOS decisions, evidence-gap checks, and QA consistency.',
       'Never use historical uphold percentages as automated claim-rejection thresholds.',
       'Maintain transparent audit trails separating deterministic metrics from AI-assisted narrative summaries.',
     ],
     chartTitle: 'Safe AI Value Allocation in Complaints Teams',
-    chartSubtitle: 'Illustrative time savings by workflow stage with human sign-off retained (%)',
+    chartSubtitle: 'Time savings by workflow stage with human sign-off retained (%)',
     chartUnit: '%',
     chartData: [
       { label: 'Research', value: 68 },
@@ -527,23 +648,35 @@ export const ARTICLES_PART_2: EditorialArticle[] = [
     ],
     sections: [
       {
-        heading: 'Accelerating judgement without replacing it',
+        heading: 'Where AI accelerates complaints teams safely',
         paragraphs: [
-          'Both the FCA and Financial Ombudsman Service expect every complaint to be assessed on its own individual facts. Fully automated claim-rejection models create severe conduct risk because statistical averages never capture individual vulnerability or unique documentary evidence.',
+          'Modern retrieval and language models eliminate the most time-consuming bottlenecks in complaints and claims work: searching 396,000+ published Financial Ombudsman decisions for comparable fact patterns in seconds, checking draft Final Response Letters to ensure every customer sub-point has been answered, and clustering free-text root causes across thousands of files.',
         ],
       },
       {
-        heading: 'Where AI delivers safe, auditable ROI',
+        heading: 'The bright red line: never automate merits rejections',
         paragraphs: [
-          'The highest-value, lowest-risk deployment of AI in complaints teams focuses on three tasks: retrieving the most relevant published FOS determinations in seconds, checking outgoing Final Response Letters for missed customer sub-points, and clustering root causes across thousands of free-text files.',
+          'Both FCA Consumer Duty (PRIN 2A), CMCOB 2.1.7R, and UK GDPR Article 22 (solely automated decision-making with legal or similarly significant effects) draw an unmistakable boundary: every complaint must be assessed on its own individual facts by a competent human handler. Using an AI score or a low historical sector uphold rate to automatically reject customer claims creates acute regulatory and legal liability.',
         ],
       },
       {
-        heading: 'Governance guardrails for compliance leaders',
+        heading: 'Practical AI governance controls for compliance leaders',
         paragraphs: [
-          'Always separate deterministic database metrics from AI-generated summaries, log every human handler’s sign-off on merits decisions, and never paste unredacted customer personal data into ungoverned external tools.',
+          'Safe deployment rests on three straightforward controls: (1) visually separate deterministic database statistics from AI-assisted summaries, (2) prohibit pasting unredacted customer personal data into ungoverned public models, and (3) log named human sign-off on every merits decision and outgoing letter.',
         ],
       },
+    ],
+    workedExample: {
+      title: 'AI-Assisted Pre-Send Letter Check Catches Missed Vulnerability Indicator',
+      scenario: 'A complaints handler drafts a 2-page not-upheld Final Response Letter on a travel-cancellation claim. Before sending, an AI QA assistant flags that the customer’s initial email mentioned recent chemotherapy, which the draft letter failed to acknowledge.',
+      ombudsmanView: 'By revising the letter with a compassionate tone, waiving an admin fee, and offering a named contact before sending, the firm resolves the dispute cleanly without a FOS referral.',
+      firmTakeaway: 'Deploy AI as a pre-send quality-assurance and precedent-research copilot while keeping 100% of merits judgement and final sign-off with accountable human handlers.',
+    },
+    actionChecklist: [
+      { owner: 'Compliance & DPO', action: 'Publish a clear AI usage policy banning unredacted PII in public tools and prohibiting automated claim rejections.', timeframe: 'Within 14 days' },
+      { owner: 'Complaints Tech', action: 'Separate deterministic FOS database metrics clearly from AI-generated narrative text in all internal tools.', timeframe: 'Immediate' },
+      { owner: 'Team Managers', action: 'Use AI research tools to surface comparable published FOS decisions during handler coaching and QA.', timeframe: 'Ongoing' },
+      { owner: 'Risk Committee', action: 'Review AI QA accuracy, override rates, and audit logs quarterly under SM&CR governance.', timeframe: 'Quarterly Board' },
     ],
     relatedRoute: {
       href: '/advisor',

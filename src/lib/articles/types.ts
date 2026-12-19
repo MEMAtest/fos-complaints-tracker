@@ -24,6 +24,19 @@ export interface ArticleSection {
   paragraphs: string[];
 }
 
+export interface ArticleWorkedExample {
+  title: string;
+  scenario: string;
+  ombudsmanView: string;
+  firmTakeaway: string;
+}
+
+export interface ArticleActionItem {
+  owner: string;
+  action: string;
+  timeframe: string;
+}
+
 export interface EditorialArticle {
   slug: string;
   issueNumber: string;
@@ -41,12 +54,15 @@ export interface EditorialArticle {
   featured?: boolean;
   editorsPick?: boolean;
   caseQuery: string;
+  rulesCited: string[];
   keyTakeaways: string[];
   chartTitle: string;
   chartSubtitle: string;
   chartUnit: string;
   chartData: ArticleChartPoint[];
   sections: ArticleSection[];
+  workedExample: ArticleWorkedExample;
+  actionChecklist: ArticleActionItem[];
   relatedRoute: {
     href: string;
     label: string;
