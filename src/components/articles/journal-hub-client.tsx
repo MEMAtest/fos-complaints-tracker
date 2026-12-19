@@ -443,7 +443,8 @@ export function JournalHubClient({ articles }: JournalHubClientProps) {
                 subtitle={previewArticle.chartSubtitle}
                 unit={previewArticle.chartUnit}
                 data={previewArticle.chartData}
-                height={180}
+                caseQuery={previewArticle.caseQuery}
+                height={190}
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">

@@ -169,7 +169,8 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 subtitle={article.chartSubtitle}
                 unit={article.chartUnit}
                 data={article.chartData}
-                height={220}
+                caseQuery={article.caseQuery}
+                height={230}
               />
 
               {article.sections.map((section) => (
