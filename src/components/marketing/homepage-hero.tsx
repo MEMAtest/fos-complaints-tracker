@@ -3,6 +3,7 @@ import { PublicTrackedLink } from '@/components/analytics/public-tracked-link';
 import { WritingQuillUnderline } from '@/components/brand/determination-quill-motion';
 import type { HomepageSnapshot } from '@/lib/marketing/types';
 import { GuidedDemoPanel } from './guided-demo-panel';
+import { HeroInstantSearch } from './hero-instant-search';
 
 type HomepageHeroProps = {
   snapshot: HomepageSnapshot;
@@ -22,7 +23,9 @@ export function HomepageHero({ snapshot }: HomepageHeroProps) {
             {snapshot.hero.dek}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-2.5">
+          <HeroInstantSearch />
+
+          <div className="mt-4 flex flex-wrap gap-2.5">
             <PublicTrackedLink
               href={snapshot.hero.primaryCta.href}
               eventName="public_cta_clicked"

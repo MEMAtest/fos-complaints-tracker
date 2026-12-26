@@ -429,17 +429,20 @@ export function GuidedDemoPanel({ steps, updatedAt }: GuidedDemoPanelProps) {
     if (!steps.length) return;
     const normalized = (index + steps.length) % steps.length;
     setActiveIndex(normalized);
-    trackPublicEvent('homepage_demo_tab_selected', { step: steps[normalized].key, source });
+    if (source !== 'auto') {
+      trackPublicEvent('homepage_demo_tab_selected', { step: steps[normalized].key, source });
+    }
   }, [steps]);
 
   const goNext = useCallback(() => goTo(activeIndex + 1, 'next'), [activeIndex, goTo]);
+  const goNextAuto = useCallback(() => goTo(activeIndex + 1, 'auto'), [activeIndex, goTo]);
   const goPrevious = useCallback(() => goTo(activeIndex - 1, 'previous'), [activeIndex, goTo]);
 
   useEffect(() => {
     if (paused || hovered || hasFocus || inspectModal || steps.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setTimeout(goNext, 6500);
+    const timer = window.setTimeout(goNextAuto, 6500);
     return () => window.clearTimeout(timer);
-  }, [goNext, hasFocus, hovered, inspectModal, paused, steps.length]);
+  }, [goNextAuto, hasFocus, hovered, inspectModal, paused, steps.length]);
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex: number;

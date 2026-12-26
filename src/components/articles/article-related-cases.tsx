@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, ArrowUpRight, CheckCircle2, FileText, Loader2, Scale } from 'lucide-react';
 import { CaseDetailSheet } from '@/components/dashboard/case-detail-sheet';
 import { useCaseDetail } from '@/hooks/use-fos-dashboard';
+import { trackPublicEvent } from '@/lib/analytics/public-events';
 import { cn, formatDate } from '@/lib/utils';
 
 interface RelatedCaseItem {
@@ -94,7 +95,14 @@ export function ArticleRelatedCases({ query, topicLabel }: ArticleRelatedCasesPr
               <button
                 key={item.caseId}
                 type="button"
-                onClick={() => setSelectedCaseId(item.caseId)}
+                onClick={() => {
+                  trackPublicEvent('fos_case_inspected', {
+                    source: 'journal_sidebar',
+                    decisionReference: item.decisionReference,
+                    topic: topicLabel,
+                  });
+                  setSelectedCaseId(item.caseId);
+                }}
                 className="group block w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-[#0f1f4f]/35 hover:bg-white hover:shadow-sm"
               >
                 <div className="flex items-center justify-between gap-2">
