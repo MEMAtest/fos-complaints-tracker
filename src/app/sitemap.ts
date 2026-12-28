@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     '',
+    '/pricing',
     '/check',
     '/comparison',
     '/advisor',
@@ -40,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: absoluteUrl(path || '/'),
     lastModified: new Date(),
     changeFrequency: path.startsWith('/insights/') ? 'weekly' : 'daily',
-    priority: path === '' || path === '/insights' ? 1 : ['/check', '/comparison', '/advisor', '/cmc', '/articles'].includes(path) ? 0.9 : 0.8,
+    priority: path === '' || path === '/insights' ? 1 : ['/pricing', '/check', '/comparison', '/advisor', '/cmc', '/articles'].includes(path) ? 0.9 : 0.8,
   }));
 
   const insightRoutes = [...years, ...firms, ...products, ...types, ...yearProducts, ...firmProducts]

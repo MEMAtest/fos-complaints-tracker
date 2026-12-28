@@ -84,7 +84,8 @@ export function LoginForm({ nextPath, destination }: { nextPath: string; destina
               Sign in
             </Button>
           </form>
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200 pt-4 text-sm">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-slate-200 pt-4 text-sm">
+            <Link href="/register" className="font-semibold text-[#102a4e] underline underline-offset-2">Create isolated workspace</Link>
             <Link href="/workspace" className="font-semibold text-slate-700 underline underline-offset-2">Back to Workspace</Link>
             <a href="mailto:contact@memaconsultants.com?subject=RegComplaints%20workspace%20access" className="font-semibold text-slate-700 underline underline-offset-2">Email for access help</a>
           </div>

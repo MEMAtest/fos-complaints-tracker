@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BarChart3, Network, GitCompare, Settings, HelpCircle, ClipboardList, Upload, Briefcase, Lightbulb, Newspaper, SlidersHorizontal, ArrowUpRight } from 'lucide-react';
+import { Home, BarChart3, Network, GitCompare, Settings, HelpCircle, ClipboardList, Upload, Briefcase, Lightbulb, Newspaper, SlidersHorizontal, ArrowUpRight, Users } from 'lucide-react';
 import { useAuth } from '@/components/auth/auth-provider';
 import type { AppUserRole } from '@/lib/auth/types';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -30,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/imports/complaints', label: 'Imports', icon: Upload, requiresAuth: true },
   { href: '/board-pack', label: 'Board Pack', icon: Briefcase, requiresAuth: true },
   { href: '/advisor', label: 'Complaint Advisor', icon: Lightbulb, requiresAuth: false },
+  { href: '/settings/team', label: 'Team & Plan', icon: Users, requiresAuth: true, minimumRole: 'admin' },
   { href: '/settings/insights', label: 'Insight Controls', icon: SlidersHorizontal, requiresAuth: true, minimumRole: 'admin' },
 ];
 

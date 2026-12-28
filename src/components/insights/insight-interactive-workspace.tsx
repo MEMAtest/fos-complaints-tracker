@@ -23,6 +23,7 @@ import {
   YAxis,
 } from 'recharts';
 import { PublicTrackedLink } from '@/components/analytics/public-tracked-link';
+import { WatchlistSubscribeButton } from '@/components/insights/watchlist-subscribe-button';
 import { CaseDetailSheet } from '@/components/dashboard/case-detail-sheet';
 import { useCaseDetail } from '@/hooks/use-fos-dashboard';
 import { trackPublicEvent } from '@/lib/analytics/public-events';
@@ -141,6 +142,19 @@ export function InsightInteractiveWorkspace({ page }: { page: InsightPageData })
             <BookOpen className="h-3.5 w-3.5 text-[#0f1f4f]" aria-hidden="true" />
             Journal briefings
           </PublicTrackedLink>
+          <WatchlistSubscribeButton
+            targetKind={
+              page.kind === 'firm' || page.kind === 'firm-product'
+                ? 'firm'
+                : page.kind === 'product' || page.kind === 'year-product'
+                ? 'product'
+                : page.kind === 'year'
+                ? 'year'
+                : 'type'
+            }
+            targetSlug={page.canonicalPath.replace(/^\/insights\//, '').replace(/\//g, '-')}
+            targetLabel={page.title}
+          />
         </div>
       </div>
 
