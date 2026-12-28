@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAuthenticatedUser } from '@/lib/auth/session';
+import { withAuthenticatedOrganization } from '@/lib/auth/session';
 import { buildComplaintLetterPdf } from '@/lib/complaints/build-letter-pdf';
 import { getComplaintLetterContext, updateComplaintLetter } from '@/lib/complaints/repository';
 import type { ComplaintLetterAssistanceProvenance, ComplaintLetterEvidenceLink, ComplaintLetterReviewDecisionCode, ComplaintLetterStatus, ComplaintWorkspaceActorRole } from '@/lib/complaints/types';
@@ -13,7 +13,7 @@ export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ letterId: string }> }) {
   try {
-    await requireAuthenticatedUser(request, 'viewer');
+    return await withAuthenticatedOrganization(request, 'viewer', async () => {
     const { letterId } = await params;
     const context = await getComplaintLetterContext(letterId);
     if (!context) {
@@ -41,6 +41,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         'Content-Length': String(pdfBytes.length),
       },
     });
+    });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     return Response.json({ success: false, error: error instanceof Error ? error.message : 'Failed to download complaint letter.' }, { status });
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ letterId: string }> }) {
   try {
-    const user = await requireAuthenticatedUser(request, 'operator');
+    return await withAuthenticatedOrganization(request, 'operator', async (user) => {
     const { letterId } = await params;
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -99,6 +100,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     return Response.json({ success: true, letter });
+    });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     return Response.json({ success: false, error: error instanceof Error ? error.message : 'Failed to update complaint letter.' }, { status });

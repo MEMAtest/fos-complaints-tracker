@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { pool, DatabaseClient } from '@/lib/database';
 import type { PoolClient } from 'pg';
+import { resolveOrganizationId } from '@/lib/auth/tenant-context';
 import {
   ComplaintAction,
   ComplaintActionMutationInput,
@@ -140,21 +141,32 @@ export function parseComplaintFilters(searchParams: URLSearchParams): ComplaintF
 
 export async function getComplaintWorkspaceSettings(): Promise<ComplaintWorkspaceSettings> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const row = await DatabaseClient.queryOne<Record<string, unknown>>(
-    `SELECT * FROM complaints_workspace_settings WHERE singleton = TRUE`
+    `SELECT * FROM complaints_workspace_settings WHERE organization_id = $1`,
+    [orgId]
   );
 
-  return row ? mapComplaintWorkspaceSettings(row) : { ...DEFAULT_COMPLAINT_WORKSPACE_SETTINGS };
+  if (row) return mapComplaintWorkspaceSettings(row);
+  const orgRow = await DatabaseClient.queryOne<{ name: string }>(
+    `SELECT name FROM app_organizations WHERE id = $1`,
+    [orgId]
+  ).catch(() => null);
+  return {
+    ...DEFAULT_COMPLAINT_WORKSPACE_SETTINGS,
+    organizationName: orgRow?.name || DEFAULT_COMPLAINT_WORKSPACE_SETTINGS.organizationName,
+  };
 }
 
 export async function updateComplaintWorkspaceSettings(input: ComplaintWorkspaceSettingsInput): Promise<ComplaintWorkspaceSettings> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const current = await getComplaintWorkspaceSettings();
   const payload = normalizeComplaintWorkspaceSettingsInput(input, current);
   const row = await DatabaseClient.queryOne<Record<string, unknown>>(
     `
       INSERT INTO complaints_workspace_settings (
-        singleton,
+        organization_id,
         organization_name,
         complaints_team_name,
         complaints_email,
@@ -169,9 +181,9 @@ export async function updateComplaintWorkspaceSettings(input: ComplaintWorkspace
         require_independent_reviewer,
         updated_at
       ) VALUES (
-        TRUE, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW()
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW()
       )
-      ON CONFLICT (singleton)
+      ON CONFLICT (organization_id)
       DO UPDATE SET
         organization_name = EXCLUDED.organization_name,
         complaints_team_name = EXCLUDED.complaints_team_name,
@@ -189,6 +201,7 @@ export async function updateComplaintWorkspaceSettings(input: ComplaintWorkspace
       RETURNING *
     `,
     [
+      orgId,
       payload.organizationName,
       payload.complaintsTeamName,
       payload.complaintsEmail,
@@ -329,14 +342,16 @@ export async function listComplaints(filters: ComplaintFilters): Promise<Complai
 
 export async function getComplaintFacets(): Promise<ComplaintFacets> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const row = await DatabaseClient.queryOne<Record<string, unknown>>(
     `
       SELECT
-        ARRAY(SELECT DISTINCT BTRIM(firm_name) FROM complaints_records WHERE NULLIF(BTRIM(firm_name), '') IS NOT NULL ORDER BY BTRIM(firm_name)) AS firms,
-        ARRAY(SELECT DISTINCT BTRIM(product) FROM complaints_records WHERE NULLIF(BTRIM(product), '') IS NOT NULL ORDER BY BTRIM(product)) AS products,
-        ARRAY(SELECT DISTINCT BTRIM(assigned_to) FROM complaints_records WHERE NULLIF(BTRIM(assigned_to), '') IS NOT NULL ORDER BY BTRIM(assigned_to)) AS assigned_to,
-        ARRAY(SELECT DISTINCT BTRIM(reviewed_by) FROM complaint_letters WHERE NULLIF(BTRIM(reviewed_by), '') IS NOT NULL ORDER BY BTRIM(reviewed_by)) AS reviewers
-    `
+        ARRAY(SELECT DISTINCT BTRIM(firm_name) FROM complaints_records WHERE organization_id = $1 AND NULLIF(BTRIM(firm_name), '') IS NOT NULL ORDER BY BTRIM(firm_name)) AS firms,
+        ARRAY(SELECT DISTINCT BTRIM(product) FROM complaints_records WHERE organization_id = $1 AND NULLIF(BTRIM(product), '') IS NOT NULL ORDER BY BTRIM(product)) AS products,
+        ARRAY(SELECT DISTINCT BTRIM(assigned_to) FROM complaints_records WHERE organization_id = $1 AND NULLIF(BTRIM(assigned_to), '') IS NOT NULL ORDER BY BTRIM(assigned_to)) AS assigned_to,
+        ARRAY(SELECT DISTINCT BTRIM(l.reviewed_by) FROM complaint_letters l INNER JOIN complaints_records c ON c.id = l.complaint_id WHERE c.organization_id = $1 AND NULLIF(BTRIM(l.reviewed_by), '') IS NOT NULL ORDER BY BTRIM(l.reviewed_by)) AS reviewers
+    `,
+    [orgId]
   );
   const strings = (value: unknown) => Array.isArray(value) ? value.map((item) => String(item)).filter(Boolean) : [];
   return {
@@ -447,46 +462,53 @@ export async function exportComplaints(filters: ComplaintFilters): Promise<strin
 
 export async function getComplaintById(id: string): Promise<ComplaintRecord | null> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const row = await DatabaseClient.queryOne<Record<string, unknown>>(
-    `SELECT * FROM complaints_records WHERE id = $1`,
-    [id]
+    `SELECT * FROM complaints_records WHERE id = $1 AND organization_id = $2`,
+    [id, orgId]
   );
   return row ? mapComplaintRecord(row) : null;
 }
 
 export async function listComplaintActivities(complaintId: string): Promise<ComplaintActivity[]> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const rows = await DatabaseClient.query<Record<string, unknown>>(
     `
-      SELECT *
-      FROM complaint_activities
-      WHERE complaint_id = $1
-      ORDER BY created_at DESC
+      SELECT a.*
+      FROM complaint_activities a
+      INNER JOIN complaints_records c ON c.id = a.complaint_id
+      WHERE a.complaint_id = $1
+        AND c.organization_id = $2
+      ORDER BY a.created_at DESC
     `,
-    [complaintId]
+    [complaintId, orgId]
   );
   return rows.map(mapComplaintActivity);
 }
 
 export async function listComplaintActions(complaintId: string): Promise<ComplaintAction[]> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const rows = await DatabaseClient.query<Record<string, unknown>>(
     `
-      SELECT *
-      FROM complaint_actions
-      WHERE complaint_id = $1
+      SELECT a.*
+      FROM complaint_actions a
+      INNER JOIN complaints_records c ON c.id = a.complaint_id
+      WHERE a.complaint_id = $1
+        AND c.organization_id = $2
       ORDER BY
-        CASE WHEN source = 'system' THEN 0 ELSE 1 END,
-        CASE status
+        CASE WHEN a.source = 'system' THEN 0 ELSE 1 END,
+        CASE a.status
           WHEN 'open' THEN 0
           WHEN 'in_progress' THEN 1
           WHEN 'completed' THEN 2
           ELSE 3
         END,
-        due_date NULLS LAST,
-        created_at DESC
+        a.due_date NULLS LAST,
+        a.created_at DESC
     `,
-    [complaintId]
+    [complaintId, orgId]
   );
 
   return rows.map(mapComplaintAction);
@@ -506,6 +528,8 @@ export async function createComplaintAction(
   performedBy?: string | null
 ): Promise<ComplaintAction> {
   await ensureComplaintsWorkspaceSchema();
+  const complaint = await getComplaintById(input.complaintId);
+  if (!complaint) throw new Error('Complaint not found.');
   const title = sanitizeText(input.title);
   if (!title) throw new Error('Action title is required.');
   const actionType = VALID_ACTION_TYPES.includes(String(input.actionType) as ComplaintActionType)
@@ -585,9 +609,15 @@ export async function updateComplaintAction(
   performedBy?: string | null
 ): Promise<ComplaintAction | null> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const existing = await DatabaseClient.queryOne<Record<string, unknown>>(
-    `SELECT * FROM complaint_actions WHERE id = $1`,
-    [actionId]
+    `
+      SELECT a.*
+      FROM complaint_actions a
+      INNER JOIN complaints_records c ON c.id = a.complaint_id
+      WHERE a.id = $1 AND c.organization_id = $2
+    `,
+    [actionId, orgId]
   );
   if (!existing) return null;
   const current = mapComplaintAction(existing);
@@ -671,12 +701,20 @@ export async function updateComplaintAction(
 
 export async function deleteComplaintAction(actionId: string, performedBy?: string | null): Promise<boolean> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const deleted = await client.query<Record<string, unknown>>(
-      `DELETE FROM complaint_actions WHERE id = $1 RETURNING *`,
-      [actionId]
+      `
+        DELETE FROM complaint_actions a
+        USING complaints_records c
+        WHERE a.complaint_id = c.id
+          AND a.id = $1
+          AND c.organization_id = $2
+        RETURNING a.*
+      `,
+      [actionId, orgId]
     );
     if (deleted.rows.length === 0) {
       await client.query('ROLLBACK');
@@ -705,16 +743,19 @@ export async function listComplaintEvidence(
   options: { includeArchived?: boolean } = {}
 ): Promise<ComplaintEvidence[]> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const includeArchived = options.includeArchived === true;
   const rows = await DatabaseClient.query<Record<string, unknown>>(
     `
-      SELECT id, complaint_id, file_name, content_type, file_size, sha256, category, summary, preview_text, uploaded_by, archived_at, archived_by, created_at
-      FROM complaint_evidence
-      WHERE complaint_id = $1
-        AND ($2::boolean = TRUE OR archived_at IS NULL)
-      ORDER BY archived_at NULLS FIRST, created_at DESC
+      SELECT e.id, e.complaint_id, e.file_name, e.content_type, e.file_size, e.sha256, e.category, e.summary, e.preview_text, e.uploaded_by, e.archived_at, e.archived_by, e.created_at
+      FROM complaint_evidence e
+      INNER JOIN complaints_records c ON c.id = e.complaint_id
+      WHERE e.complaint_id = $1
+        AND c.organization_id = $3
+        AND ($2::boolean = TRUE OR e.archived_at IS NULL)
+      ORDER BY e.archived_at NULLS FIRST, e.created_at DESC
     `,
-    [complaintId, includeArchived]
+    [complaintId, includeArchived, orgId]
   );
 
   return rows.map(mapComplaintEvidence);
@@ -737,13 +778,16 @@ export async function getComplaintEvidenceContent(evidenceId: string): Promise<{
   fileBytes: Buffer;
 } | null> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const row = await DatabaseClient.queryOne<Record<string, unknown>>(
     `
-      SELECT id, complaint_id, file_name, content_type, file_size, sha256, category, summary, preview_text, uploaded_by, archived_at, archived_by, created_at, file_bytes
-      FROM complaint_evidence
-      WHERE id = $1
+      SELECT e.id, e.complaint_id, e.file_name, e.content_type, e.file_size, e.sha256, e.category, e.summary, e.preview_text, e.uploaded_by, e.archived_at, e.archived_by, e.created_at, e.file_bytes
+      FROM complaint_evidence e
+      INNER JOIN complaints_records c ON c.id = e.complaint_id
+      WHERE e.id = $1
+        AND c.organization_id = $2
     `,
-    [evidenceId]
+    [evidenceId, orgId]
   );
 
   if (!row) return null;
@@ -778,6 +822,8 @@ export async function createComplaintEvidence(input: {
   uploadedBy?: string | null;
 }): Promise<ComplaintEvidence> {
   await ensureComplaintsWorkspaceSchema();
+  const complaint = await getComplaintById(input.complaintId);
+  if (!complaint) throw new Error('Complaint not found.');
   const category = normalizeEvidenceCategory(input.category);
   const fileName = sanitizeText(input.fileName) || 'complaint-evidence.bin';
   const contentType = sanitizeText(input.contentType) || 'application/octet-stream';
@@ -867,18 +913,21 @@ export async function updateComplaintEvidence(input: {
   performedBy?: string | null;
 }): Promise<ComplaintEvidence | null> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const client = await pool.connect();
 
   try {
     await client.query('BEGIN');
     const existingRow = await client.query<Record<string, unknown>>(
       `
-        SELECT id, complaint_id, file_name, content_type, file_size, sha256, category, summary, preview_text, uploaded_by, archived_at, archived_by, created_at
-        FROM complaint_evidence
-        WHERE id = $1
+        SELECT e.id, e.complaint_id, e.file_name, e.content_type, e.file_size, e.sha256, e.category, e.summary, e.preview_text, e.uploaded_by, e.archived_at, e.archived_by, e.created_at
+        FROM complaint_evidence e
+        INNER JOIN complaints_records c ON c.id = e.complaint_id
+        WHERE e.id = $1
+          AND c.organization_id = $2
         LIMIT 1
       `,
-      [input.evidenceId]
+      [input.evidenceId, orgId]
     );
     const existing = existingRow.rows[0];
     if (!existing) {
@@ -971,18 +1020,21 @@ export async function updateComplaintEvidence(input: {
 
 export async function deleteComplaintEvidence(evidenceId: string, performedBy?: string | null): Promise<boolean> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const client = await pool.connect();
 
   try {
     await client.query('BEGIN');
     const existingRow = await client.query<Record<string, unknown>>(
       `
-        SELECT id, complaint_id, file_name
-        FROM complaint_evidence
-        WHERE id = $1
+        SELECT e.id, e.complaint_id, e.file_name
+        FROM complaint_evidence e
+        INNER JOIN complaints_records c ON c.id = e.complaint_id
+        WHERE e.id = $1
+          AND c.organization_id = $2
         LIMIT 1
       `,
-      [evidenceId]
+      [evidenceId, orgId]
     );
     const existing = existingRow.rows[0];
     if (!existing) {
@@ -1015,14 +1067,17 @@ export async function deleteComplaintEvidence(evidenceId: string, performedBy?: 
 
 export async function listComplaintLetters(complaintId: string): Promise<ComplaintLetter[]> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const rows = await DatabaseClient.query<Record<string, unknown>>(
     `
-      SELECT *
-      FROM complaint_letters
-      WHERE complaint_id = $1
-      ORDER BY created_at DESC
+      SELECT l.*
+      FROM complaint_letters l
+      INNER JOIN complaints_records c ON c.id = l.complaint_id
+      WHERE l.complaint_id = $1
+        AND c.organization_id = $2
+      ORDER BY l.created_at DESC
     `,
-    [complaintId]
+    [complaintId, orgId]
   );
 
   return rows.map(mapComplaintLetter);
@@ -1030,14 +1085,17 @@ export async function listComplaintLetters(complaintId: string): Promise<Complai
 
 export async function listComplaintLetterVersions(letterId: string): Promise<ComplaintLetterVersion[]> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const rows = await DatabaseClient.query<Record<string, unknown>>(
     `
-      SELECT *
-      FROM complaint_letter_versions
-      WHERE letter_id = $1
-      ORDER BY version_number DESC, created_at DESC
+      SELECT v.*
+      FROM complaint_letter_versions v
+      INNER JOIN complaints_records c ON c.id = v.complaint_id
+      WHERE v.letter_id = $1
+        AND c.organization_id = $2
+      ORDER BY v.version_number DESC, v.created_at DESC
     `,
-    [letterId]
+    [letterId, orgId]
   );
 
   return rows.map(mapComplaintLetterVersion);
@@ -1089,8 +1147,9 @@ export async function getComplaintLetterContext(letterId: string): Promise<{
         FROM complaint_letters l
         INNER JOIN complaints_records c ON c.id = l.complaint_id
         WHERE l.id = $1
+          AND c.organization_id = $2
       `,
-      [letterId]
+      [letterId, resolveOrganizationId()]
     ),
     getComplaintWorkspaceSettings(),
   ]);
@@ -1270,9 +1329,17 @@ export async function updateComplaintLetter(input: {
 
   try {
     await client.query('BEGIN');
+    const orgId = resolveOrganizationId();
     const existingResult = await client.query<Record<string, unknown>>(
-      `SELECT * FROM complaint_letters WHERE id = $1 FOR UPDATE`,
-      [input.letterId]
+      `
+        SELECT l.*
+        FROM complaint_letters l
+        INNER JOIN complaints_records c ON c.id = l.complaint_id
+        WHERE l.id = $1
+          AND c.organization_id = $2
+        FOR UPDATE OF l
+      `,
+      [input.letterId, orgId]
     );
     const existing = existingResult.rows[0];
     if (!existing) {
@@ -1539,6 +1606,7 @@ export async function updateComplaintLetter(input: {
 
 export async function createComplaint(input: ComplaintMutationInput, performedBy?: string | null): Promise<ComplaintRecord> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const payload = normalizeComplaintMutationInput(input, true);
   const client = await pool.connect();
 
@@ -1547,6 +1615,7 @@ export async function createComplaint(input: ComplaintMutationInput, performedBy
     const inserted = await client.query<Record<string, unknown>>(
       `
         INSERT INTO complaints_records (
+          organization_id,
           complaint_reference,
           linked_fos_case_id,
           complainant_name,
@@ -1579,11 +1648,12 @@ export async function createComplaint(input: ComplaintMutationInput, performedBy
         ) VALUES (
           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
           $11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
-          $21,$22,$23,$24,$25,$26,$27,$28,$29
+          $21,$22,$23,$24,$25,$26,$27,$28,$29,$30
         )
         RETURNING *
       `,
       [
+        orgId,
         payload.complaintReference,
         payload.linkedFosCaseId,
         payload.complainantName,
@@ -1680,7 +1750,7 @@ export async function updateComplaint(id: string, input: ComplaintMutationInput,
           assigned_to = $27,
           notes = $28,
           updated_by = $29
-        WHERE id = $1
+        WHERE id = $1 AND organization_id = $30
         RETURNING *
       `,
       [
@@ -1713,6 +1783,7 @@ export async function updateComplaint(id: string, input: ComplaintMutationInput,
         payload.assignedTo,
         payload.notes,
         performedBy || payload.updatedBy,
+        resolveOrganizationId(),
       ]
     );
 
@@ -1730,9 +1801,10 @@ export async function updateComplaint(id: string, input: ComplaintMutationInput,
 
 export async function deleteComplaint(id: string): Promise<boolean> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const result = await DatabaseClient.query<{ id: string }>(
-    `DELETE FROM complaints_records WHERE id = $1 RETURNING id`,
-    [id]
+    `DELETE FROM complaints_records WHERE id = $1 AND organization_id = $2 RETURNING id`,
+    [id, orgId]
   );
   return result.length > 0;
 }
@@ -1747,6 +1819,8 @@ export async function createComplaintActivity(input: {
   performedBy?: string | null;
 }): Promise<ComplaintActivity> {
   await ensureComplaintsWorkspaceSchema();
+  const complaint = await getComplaintById(input.complaintId);
+  if (!complaint) throw new Error('Complaint not found.');
   if (!VALID_ACTIVITY_TYPES.includes(input.activityType)) {
     throw new Error(`Invalid complaint activity type: ${input.activityType}`);
   }
@@ -1781,15 +1855,17 @@ export async function createComplaintActivity(input: {
 
 export async function listComplaintImportRuns(limit = 12): Promise<ComplaintImportRun[]> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const safeLimit = clamp(limit, 1, 100);
   const rows = await DatabaseClient.query<Record<string, unknown>>(
     `
       SELECT *
       FROM complaint_import_runs
+      WHERE organization_id = $1
       ORDER BY created_at DESC
-      LIMIT $1
+      LIMIT $2
     `,
-    [safeLimit]
+    [orgId, safeLimit]
   );
 
   return rows.map(mapComplaintImportRun);
@@ -1802,6 +1878,7 @@ export async function commitComplaintImport(params: {
   createdBy?: string | null;
 }): Promise<{ importRunId: string; importedCount: number; overwrittenCount: number; skippedCount: number }> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const client = await pool.connect();
   const validRows = params.rows.filter((row) => row.action === 'new' || row.action === 'overwrite');
   const skippedRows = params.rows.filter((row) => row.action === 'duplicate_in_file' || row.action === 'invalid');
@@ -1814,6 +1891,7 @@ export async function commitComplaintImport(params: {
     const runResult = await client.query<{ id: string }>(
       `
         INSERT INTO complaint_import_runs (
+          organization_id,
           file_name,
           status,
           total_rows,
@@ -1822,10 +1900,11 @@ export async function commitComplaintImport(params: {
           skipped_count,
           warnings,
           created_by
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9)
         RETURNING id
       `,
       [
+        orgId,
         params.fileName,
         skippedCount > 0 ? 'partial' : 'success',
         params.rows.length,
@@ -1868,6 +1947,7 @@ export async function commitComplaintImport(params: {
       const result = await client.query<Record<string, unknown>>(
         `
           INSERT INTO complaints_records (
+            organization_id,
             complaint_reference,
             linked_fos_case_id,
             complainant_name,
@@ -1900,9 +1980,9 @@ export async function commitComplaintImport(params: {
           ) VALUES (
             $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
             $11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
-            $21,$22,$23,$24,$25,$26,$27,$28,$29
+            $21,$22,$23,$24,$25,$26,$27,$28,$29,$30
           )
-          ON CONFLICT (complaint_reference)
+          ON CONFLICT (organization_id, complaint_reference)
           DO UPDATE SET
             linked_fos_case_id = EXCLUDED.linked_fos_case_id,
             complainant_name = EXCLUDED.complainant_name,
@@ -1934,6 +2014,7 @@ export async function commitComplaintImport(params: {
           RETURNING *
         `,
         [
+          orgId,
           normalized.complaintReference,
           normalized.linkedFosCaseId,
           normalized.complainantName,
@@ -1988,14 +2069,16 @@ export async function commitComplaintImport(params: {
 
 export async function listBoardPackDefinitions(limit = 20): Promise<BoardPackDefinition[]> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const rows = await DatabaseClient.query<Record<string, unknown>>(
     `
       SELECT *
       FROM board_pack_saved_definitions
+      WHERE organization_id = $1
       ORDER BY updated_at DESC, created_at DESC
-      LIMIT $1
+      LIMIT $2
     `,
-    [clamp(limit, 1, 100)]
+    [orgId, clamp(limit, 1, 100)]
   );
 
   return rows.map(mapBoardPackDefinition);
@@ -2009,6 +2092,7 @@ export async function saveBoardPackDefinition(input: {
   performedBy?: string | null;
 }): Promise<BoardPackDefinition> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const name = sanitizeText(input.name);
   if (!name) throw new Error('Board pack definition name is required.');
   const templateKey = normalizeBoardPackTemplateKey(input.templateKey);
@@ -2024,22 +2108,24 @@ export async function saveBoardPackDefinition(input: {
           request_payload = $4::jsonb,
           updated_by = $5
         WHERE id = $1
+          AND organization_id = $6
         RETURNING *
       `,
-      [input.id, name, templateKey, JSON.stringify(requestPayload), sanitizeNullable(input.performedBy)]
+      [input.id, name, templateKey, JSON.stringify(requestPayload), sanitizeNullable(input.performedBy), orgId]
     )
     : await DatabaseClient.queryOne<Record<string, unknown>>(
       `
         INSERT INTO board_pack_saved_definitions (
+          organization_id,
           name,
           template_key,
           request_payload,
           created_by,
           updated_by
-        ) VALUES ($1, $2, $3::jsonb, $4, $4)
+        ) VALUES ($1, $2, $3, $4::jsonb, $5, $5)
         RETURNING *
       `,
-      [name, templateKey, JSON.stringify(requestPayload), sanitizeNullable(input.performedBy)]
+      [orgId, name, templateKey, JSON.stringify(requestPayload), sanitizeNullable(input.performedBy)]
     );
 
   if (!row) throw new Error('Failed to save board pack definition.');
@@ -2048,9 +2134,10 @@ export async function saveBoardPackDefinition(input: {
 
 export async function deleteBoardPackDefinition(id: string): Promise<boolean> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const rows = await DatabaseClient.query<Record<string, unknown>>(
-    `DELETE FROM board_pack_saved_definitions WHERE id = $1 RETURNING id`,
-    [id]
+    `DELETE FROM board_pack_saved_definitions WHERE id = $1 AND organization_id = $2 RETURNING id`,
+    [id, orgId]
   );
   return rows.length > 0;
 }
@@ -2064,9 +2151,10 @@ export async function listBoardPackRuns(limit = 10): Promise<Array<{
   createdAt: string;
 }>> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   const rows = await DatabaseClient.query<Record<string, unknown>>(
-    `SELECT * FROM board_pack_runs ORDER BY created_at DESC LIMIT $1`,
-    [clamp(limit, 1, 50)]
+    `SELECT * FROM board_pack_runs WHERE organization_id = $1 ORDER BY created_at DESC LIMIT $2`,
+    [orgId, clamp(limit, 1, 50)]
   );
   return rows.map((row) => ({
     id: String(row.id || ''),
@@ -2234,12 +2322,14 @@ export async function recordBoardPackRun(params: {
   requestPayload?: unknown;
 }): Promise<void> {
   await ensureComplaintsWorkspaceSchema();
+  const orgId = resolveOrganizationId();
   await DatabaseClient.query(
     `
-      INSERT INTO board_pack_runs (format, status, title, request_payload, file_name, generated_by)
-      VALUES ($1, $2, $3, $4::jsonb, $5, $6)
+      INSERT INTO board_pack_runs (organization_id, format, status, title, request_payload, file_name, generated_by)
+      VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
     `,
     [
+      orgId,
       params.format,
       params.status,
       params.title,
@@ -2426,9 +2516,10 @@ export async function getComplaintOperationsSummary(dateFrom?: string | null, da
 }
 
 function buildComplaintWhereClause(filters: ComplaintFilters, startIndex: number) {
-  const conditions: string[] = [];
-  const params: unknown[] = [];
-  let nextIndex = startIndex;
+  const orgId = resolveOrganizationId();
+  const conditions: string[] = [`organization_id = $${startIndex}`];
+  const params: unknown[] = [orgId];
+  let nextIndex = startIndex + 1;
 
   if (filters.status !== 'all') {
     conditions.push(`status = $${nextIndex}`);
@@ -2572,9 +2663,10 @@ function buildComplaintDateRangeClause(
   alias: string,
   startIndex: number
 ) {
-  const conditions: string[] = [];
-  const params: unknown[] = [];
-  let nextIndex = startIndex;
+  const orgId = resolveOrganizationId();
+  const conditions: string[] = [`${alias}.organization_id = $${startIndex}`];
+  const params: unknown[] = [orgId];
+  let nextIndex = startIndex + 1;
 
   if (dateFrom) {
     params.push(dateFrom);

@@ -1,4 +1,5 @@
 import { DatabaseClient } from '@/lib/database';
+import { DEFAULT_ORGANIZATION_ID } from '@/lib/auth/constants';
 
 const COMPLAINTS_WORKSPACE_SCHEMA_SQL = `
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -491,6 +492,59 @@ BEGIN
 END $$;
 `;
 
+const COMPLAINTS_WORKSPACE_MULTI_TENANT_SQL = `
+ALTER TABLE complaints_records
+  ADD COLUMN IF NOT EXISTS organization_id UUID NOT NULL DEFAULT '${DEFAULT_ORGANIZATION_ID}';
+ALTER TABLE complaint_import_runs
+  ADD COLUMN IF NOT EXISTS organization_id UUID NOT NULL DEFAULT '${DEFAULT_ORGANIZATION_ID}';
+ALTER TABLE board_pack_runs
+  ADD COLUMN IF NOT EXISTS organization_id UUID NOT NULL DEFAULT '${DEFAULT_ORGANIZATION_ID}';
+ALTER TABLE board_pack_saved_definitions
+  ADD COLUMN IF NOT EXISTS organization_id UUID NOT NULL DEFAULT '${DEFAULT_ORGANIZATION_ID}';
+
+ALTER TABLE complaints_records DROP CONSTRAINT IF EXISTS complaints_records_complaint_reference_key;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'complaints_records_org_ref_unique'
+  ) THEN
+    ALTER TABLE complaints_records
+      ADD CONSTRAINT complaints_records_org_ref_unique UNIQUE (organization_id, complaint_reference);
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS idx_complaints_records_org_received ON complaints_records (organization_id, received_date DESC);
+CREATE INDEX IF NOT EXISTS idx_complaints_records_org_status ON complaints_records (organization_id, status);
+CREATE INDEX IF NOT EXISTS idx_complaint_import_runs_org_created ON complaint_import_runs (organization_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_board_pack_runs_org_created ON board_pack_runs (organization_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_board_pack_saved_definitions_org_created ON board_pack_saved_definitions (organization_id, created_at DESC);
+
+ALTER TABLE complaints_workspace_settings
+  ADD COLUMN IF NOT EXISTS organization_id UUID NOT NULL DEFAULT '${DEFAULT_ORGANIZATION_ID}';
+
+DO $$
+DECLARE
+  pk_name TEXT;
+  pk_cols TEXT;
+BEGIN
+  SELECT c.conname, string_agg(a.attname, ',' ORDER BY u.ordinality)
+  INTO pk_name, pk_cols
+  FROM pg_constraint c
+  JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS u(attnum, ordinality) ON TRUE
+  JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = u.attnum
+  WHERE c.conrelid = 'public.complaints_workspace_settings'::regclass
+    AND c.contype = 'p'
+  GROUP BY c.conname;
+
+  IF pk_name IS NOT NULL AND pk_cols <> 'organization_id' THEN
+    EXECUTE format('ALTER TABLE public.complaints_workspace_settings DROP CONSTRAINT %I', pk_name);
+    ALTER TABLE public.complaints_workspace_settings DROP CONSTRAINT IF EXISTS complaints_workspace_settings_singleton_check;
+    ALTER TABLE public.complaints_workspace_settings ALTER COLUMN singleton DROP NOT NULL;
+    ALTER TABLE public.complaints_workspace_settings ADD CONSTRAINT complaints_workspace_settings_pkey PRIMARY KEY (organization_id);
+  END IF;
+END $$;
+`;
+
 let schemaPromise: Promise<void> | null = null;
 let schemaReady = false;
 
@@ -628,6 +682,19 @@ export async function ensureComplaintsWorkspaceSchema(): Promise<void> {
     await ensureSchemaSql(COMPLAINTS_WORKSPACE_LETTER_REVIEW_SQL, [...LETTER_VERSIONING_TABLES, ...SETTINGS_TABLES]);
   }
 
+  const hasMultiTenantColumns =
+    await hasComplaintsWorkspaceColumns('complaints_records', ['organization_id'])
+    && await hasComplaintsWorkspaceColumns('complaint_import_runs', ['organization_id'])
+    && await hasComplaintsWorkspaceColumns('board_pack_runs', ['organization_id'])
+    && await hasComplaintsWorkspaceColumns('board_pack_saved_definitions', ['organization_id'])
+    && await hasComplaintsWorkspaceColumns('complaints_workspace_settings', ['organization_id'])
+    && await hasComplaintsWorkspaceConstraints([
+      { name: 'complaints_records_org_ref_unique', includes: ['organization_id', 'complaint_reference'] },
+    ]);
+  if (!hasMultiTenantColumns) {
+    await ensureSchemaSql(COMPLAINTS_WORKSPACE_MULTI_TENANT_SQL, [...BASE_TABLES, ...SETTINGS_TABLES, ...BOARD_PACK_DEFINITION_TABLES]);
+  }
+
   if (
     await hasComplaintsWorkspaceTables(BASE_TABLES)
     && await hasComplaintsWorkspaceTables(EXTENSION_TABLES)
@@ -639,6 +706,8 @@ export async function ensureComplaintsWorkspaceSchema(): Promise<void> {
     && await hasComplaintsWorkspaceColumns('complaint_letters', LETTER_REVIEW_COLUMNS)
     && await hasComplaintsWorkspaceColumns('complaint_letter_versions', LETTER_VERSION_REVIEW_COLUMNS)
     && await hasComplaintsWorkspaceColumns('complaints_workspace_settings', SETTINGS_REVIEW_COLUMNS)
+    && await hasComplaintsWorkspaceColumns('complaints_records', ['organization_id'])
+    && await hasComplaintsWorkspaceColumns('complaints_workspace_settings', ['organization_id'])
     && await hasComplaintsWorkspaceConstraints(EXPECTED_CONSTRAINT_DEFINITIONS)
   ) {
     schemaReady = true;

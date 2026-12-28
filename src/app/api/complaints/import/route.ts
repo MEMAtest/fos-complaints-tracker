@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { requireAuthenticatedUser } from '@/lib/auth/session';
+import { runWithOrganization } from '@/lib/auth/tenant-context';
 import { DatabaseClient } from '@/lib/database';
 import { ensureComplaintsWorkspaceSchema } from '@/lib/complaints/schema';
 import { commitComplaintImport } from '@/lib/complaints/repository';
@@ -25,6 +26,7 @@ export async function POST(request: NextRequest) {
   let actor: string | null = null;
   try {
     const user = await requireAuthenticatedUser(request, 'operator');
+    return await runWithOrganization(user.organizationId, async () => {
     actor = user.email;
     const contentLength = Number(request.headers.get('content-length') || 0);
     if (Number.isFinite(contentLength) && contentLength > MAX_IMPORT_REQUEST_BYTES) {
@@ -58,8 +60,8 @@ export async function POST(request: NextRequest) {
 
     const existingRows = candidateReferences.length > 0
       ? await DatabaseClient.query<{ complaint_reference: string }>(
-          `SELECT complaint_reference FROM complaints_records WHERE LOWER(complaint_reference) = ANY($1::text[])`,
-          [candidateReferences.map((reference) => reference.toLowerCase())]
+          `SELECT complaint_reference FROM complaints_records WHERE organization_id = $2 AND LOWER(complaint_reference) = ANY($1::text[])`,
+          [candidateReferences.map((reference) => reference.toLowerCase()), user.organizationId]
         )
       : [];
 
@@ -104,6 +106,7 @@ export async function POST(request: NextRequest) {
       skippedCount: result.skippedCount,
       importRunId: result.importRunId,
       warnings: parsed.warnings,
+    });
     });
   } catch (error) {
     const internalMessage = error instanceof Error ? error.message : 'Failed to import complaint file.';

@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAuthenticatedUser } from '@/lib/auth/session';
+import { withAuthenticatedOrganization } from '@/lib/auth/session';
 import { exportComplaints, parseComplaintFilters } from '@/lib/complaints/repository';
 import { clientKeyFromRequest, RateLimitError, rateLimitOrThrow } from '@/lib/server/rate-limit';
 import { logRouteMetric } from '@/lib/server/route-metrics';
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   const startedAt = Date.now();
   let actor: string | null = null;
   try {
-    const user = await requireAuthenticatedUser(request, 'viewer');
+    return await withAuthenticatedOrganization(request, 'viewer', async (user) => {
     actor = user.email;
     await rateLimitOrThrow(
       clientKeyFromRequest(request, `complaints-export:${user.email}`),
@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
         'Content-Disposition': `attachment; filename="complaints-export-${stamp}.csv"`,
         'Cache-Control': 'no-store',
       },
+    });
     });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;

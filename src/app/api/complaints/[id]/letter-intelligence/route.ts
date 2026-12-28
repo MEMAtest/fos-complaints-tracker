@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAuthenticatedUser } from '@/lib/auth/session';
+import { withAuthenticatedOrganization } from '@/lib/auth/session';
 import { getComplaintById } from '@/lib/complaints/repository';
 import { buildComplaintLetterIntelligence, getComplaintLetterIntelligenceFromCorpus } from '@/lib/complaints/letter-intelligence';
 import { getAdvisorBrief } from '@/lib/fos/repository';
@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAuthenticatedUser(request, 'viewer');
+    return await withAuthenticatedOrganization(request, 'viewer', async () => {
     const { id } = await params;
     const complaint = await getComplaintById(id);
     if (!complaint) {
@@ -85,6 +85,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     };
 
     return Response.json(payload, { headers: { 'Cache-Control': 'no-store' } });
+    });
   } catch (error) {
     return Response.json(
       {

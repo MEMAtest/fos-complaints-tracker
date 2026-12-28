@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAuthenticatedUser } from '@/lib/auth/session';
+import { withAuthenticatedOrganization } from '@/lib/auth/session';
 import { deleteComplaintEvidence, getComplaintEvidenceContent, updateComplaintEvidence } from '@/lib/complaints/repository';
 import type { ComplaintEvidenceCategory } from '@/lib/complaints/types';
 
@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ evidenceId: string }> }) {
   try {
-    await requireAuthenticatedUser(request, 'viewer');
+    return await withAuthenticatedOrganization(request, 'viewer', async () => {
     const { evidenceId } = await params;
     const evidence = await getComplaintEvidenceContent(evidenceId);
     if (!evidence) {
@@ -51,6 +51,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         'Content-Length': String(evidence.fileSize),
       },
     });
+    });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     return Response.json({ success: false, error: error instanceof Error ? error.message : 'Failed to download evidence.' }, { status });
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ evidenceId: string }> }) {
   try {
-    const user = await requireAuthenticatedUser(request, 'operator');
+    return await withAuthenticatedOrganization(request, 'operator', async (user) => {
     const { evidenceId } = await params;
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -84,6 +85,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     return Response.json({ success: true, evidence });
+    });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     return Response.json({ success: false, error: error instanceof Error ? error.message : 'Failed to update evidence.' }, { status });
@@ -92,13 +94,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ evidenceId: string }> }) {
   try {
-    const user = await requireAuthenticatedUser(request, 'manager');
-    const { evidenceId } = await params;
-    const deleted = await deleteComplaintEvidence(evidenceId, user.fullName);
-    if (!deleted) {
-      return Response.json({ success: false, error: 'Evidence not found.' }, { status: 404 });
-    }
-    return Response.json({ success: true });
+    return await withAuthenticatedOrganization(request, 'manager', async (user) => {
+      const { evidenceId } = await params;
+      const deleted = await deleteComplaintEvidence(evidenceId, user.fullName);
+      if (!deleted) {
+        return Response.json({ success: false, error: 'Evidence not found.' }, { status: 404 });
+      }
+      return Response.json({ success: true });
+    });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     return Response.json({ success: false, error: error instanceof Error ? error.message : 'Failed to delete evidence.' }, { status });

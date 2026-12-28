@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAuthenticatedUser } from '@/lib/auth/session';
+import { withAuthenticatedOrganization } from '@/lib/auth/session';
 import { getBoardPackPreview } from '@/lib/board-pack/repository';
 import type { BoardPackTemplateKey } from '@/lib/board-pack/types';
 import { clientKeyFromRequest, RateLimitError, rateLimitOrThrow } from '@/lib/server/rate-limit';
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const startedAt = Date.now();
   let actor: string | null = null;
   try {
-    const user = await requireAuthenticatedUser(request, 'viewer');
+    return await withAuthenticatedOrganization(request, 'viewer', async (user) => {
     actor = user.email;
     await rateLimitOrThrow(clientKeyFromRequest(request, `board-pack-preview:${user.email}`), 60, 60_000);
     const searchParams = request.nextUrl.searchParams;
@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
       detail: { templateKey: templateKey || 'board', includeAppendix: preview.sections.some((section) => section.key === 'appendix' && section.status === 'included') },
     });
     return Response.json(preview, { headers: { 'Cache-Control': 'private, no-store' } });
+    });
   } catch (error) {
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     logRouteMetric({

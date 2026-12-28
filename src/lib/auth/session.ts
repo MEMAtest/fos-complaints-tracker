@@ -1,7 +1,13 @@
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'crypto';
 import type { NextRequest } from 'next/server';
 import { DatabaseClient } from '@/lib/database';
-import { SESSION_COOKIE_NAME } from './constants';
+import {
+  DEFAULT_ORGANIZATION_ID,
+  DEFAULT_ORGANIZATION_NAME,
+  DEFAULT_ORGANIZATION_SLUG,
+  SESSION_COOKIE_NAME,
+} from './constants';
+import { runWithOrganization } from './tenant-context';
 import { ensureAuthSchema } from './schema';
 import type { AppUserRole, AuthSession, AuthenticatedAppUser, BootstrapAuthUser } from './types';
 import { APP_USER_ROLES } from './types';
@@ -31,15 +37,26 @@ export async function loginWithPassword(request: NextRequest, email: string, pas
   await ensureAuthReady();
   const userRow = await DatabaseClient.queryOne<Record<string, unknown>>(
     `
-      SELECT id, email, full_name, role, password_hash, is_active
-      FROM app_users
-      WHERE LOWER(email) = LOWER($1)
+      SELECT
+        u.id,
+        u.email,
+        u.full_name,
+        u.role,
+        u.password_hash,
+        u.is_active,
+        o.id AS organization_id,
+        o.slug AS organization_slug,
+        o.name AS organization_name,
+        o.is_active AS organization_active
+      FROM app_users u
+      INNER JOIN app_organizations o ON o.id = u.organization_id
+      WHERE LOWER(u.email) = LOWER($1)
       LIMIT 1
     `,
     [email.trim()]
   );
 
-  if (!userRow || !toBoolean(userRow.is_active, true)) {
+  if (!userRow || !toBoolean(userRow.is_active, true) || !toBoolean(userRow.organization_active, true)) {
     throw new AuthError('Invalid email or password.', 401);
   }
 
@@ -94,6 +111,15 @@ export async function requireAuthenticatedUser(request: Pick<NextRequest, 'cooki
     throw new AuthError(`A ${minimumRole} role is required for this action.`, 403);
   }
   return session.user;
+}
+
+export async function withAuthenticatedOrganization<T>(
+  request: Pick<NextRequest, 'cookies' | 'headers'>,
+  minimumRole: AppUserRole,
+  handler: (user: AuthenticatedAppUser) => Promise<T>
+): Promise<T> {
+  const user = await requireAuthenticatedUser(request, minimumRole);
+  return runWithOrganization(user.organizationId, () => handler(user));
 }
 
 export async function logoutFromRequest(request: Pick<NextRequest, 'cookies' | 'headers'>): Promise<void> {
@@ -158,9 +184,14 @@ async function getAuthSessionByToken(sessionToken: string, userAgent: string | n
         u.email,
         u.full_name,
         u.role,
-        u.is_active
+        u.is_active,
+        o.id AS organization_id,
+        o.slug AS organization_slug,
+        o.name AS organization_name,
+        o.is_active AS organization_active
       FROM app_sessions s
       INNER JOIN app_users u ON u.id = s.user_id
+      INNER JOIN app_organizations o ON o.id = u.organization_id
       WHERE s.session_token_hash = $1
         AND s.expires_at > NOW()
       LIMIT 1
@@ -168,7 +199,7 @@ async function getAuthSessionByToken(sessionToken: string, userAgent: string | n
     [tokenHash]
   );
 
-  if (!row || !toBoolean(row.is_active, true)) {
+  if (!row || !toBoolean(row.is_active, true) || !toBoolean(row.organization_active, true)) {
     return null;
   }
 
@@ -191,6 +222,9 @@ async function getAuthSessionByToken(sessionToken: string, userAgent: string | n
       email: row.email,
       full_name: row.full_name,
       role: row.role,
+      organization_id: row.organization_id,
+      organization_slug: row.organization_slug,
+      organization_name: row.organization_name,
     }),
   };
 }
@@ -211,21 +245,42 @@ async function doBootstrapAuthUsers(): Promise<void> {
   if (specs.length === 0) return;
 
   for (const spec of specs) {
+    const organizationId = await resolveBootstrapOrganizationId(spec.organizationSlug, spec.organizationName);
     const passwordHash = spec.passwordHash || hashPassword(spec.password || '');
     await DatabaseClient.query(
       `
-        INSERT INTO app_users (email, full_name, role, password_hash, is_active)
-        VALUES ($1, $2, $3, $4, TRUE)
+        INSERT INTO app_users (organization_id, email, full_name, role, password_hash, is_active)
+        VALUES ($1, $2, $3, $4, $5, TRUE)
         ON CONFLICT (email)
         DO UPDATE SET
+          organization_id = EXCLUDED.organization_id,
           full_name = EXCLUDED.full_name,
           role = EXCLUDED.role,
           password_hash = EXCLUDED.password_hash,
           is_active = TRUE
       `,
-      [spec.email.trim().toLowerCase(), spec.fullName.trim(), spec.role, passwordHash]
+      [organizationId, spec.email.trim().toLowerCase(), spec.fullName.trim(), spec.role, passwordHash]
     );
   }
+}
+
+async function resolveBootstrapOrganizationId(slug?: string, name?: string): Promise<string> {
+  const cleanSlug = String(slug || '').trim().toLowerCase();
+  if (!cleanSlug || cleanSlug === DEFAULT_ORGANIZATION_SLUG) {
+    return DEFAULT_ORGANIZATION_ID;
+  }
+  const cleanName = String(name || '').trim() || cleanSlug;
+  const row = await DatabaseClient.queryOne<{ id: string }>(
+    `
+      INSERT INTO app_organizations (slug, name, plan, is_active)
+      VALUES ($1, $2, 'workspace', TRUE)
+      ON CONFLICT (slug)
+      DO UPDATE SET name = EXCLUDED.name, is_active = TRUE
+      RETURNING id
+    `,
+    [cleanSlug, cleanName]
+  );
+  return String(row?.id || DEFAULT_ORGANIZATION_ID);
 }
 
 function getBootstrapUsers(): BootstrapAuthUser[] {
@@ -252,6 +307,22 @@ function getBootstrapUsers(): BootstrapAuthUser[] {
     { email: 'reviewer@local.test', fullName: 'Workspace Reviewer', role: 'reviewer', password: 'ReviewerPass123!' },
     { email: 'manager@local.test', fullName: 'Workspace Manager', role: 'manager', password: 'ManagerPass123!' },
     { email: 'admin@local.test', fullName: 'Workspace Admin', role: 'admin', password: 'AdminPass123!' },
+    {
+      email: 'operator@apex.test',
+      fullName: 'Apex Operator',
+      role: 'operator',
+      password: 'ApexOperator123!',
+      organizationSlug: 'apex-insurance-qa',
+      organizationName: 'Apex Insurance QA Ltd',
+    },
+    {
+      email: 'admin@apex.test',
+      fullName: 'Apex Admin',
+      role: 'admin',
+      password: 'ApexAdmin123!',
+      organizationSlug: 'apex-insurance-qa',
+      organizationName: 'Apex Insurance QA Ltd',
+    },
   ];
 }
 
@@ -263,8 +334,10 @@ function normalizeBootstrapUser(input: unknown): BootstrapAuthUser | null {
   const role = normalizeAppUserRole(typeof record.role === 'string' ? record.role : 'viewer');
   const password = typeof record.password === 'string' ? record.password : undefined;
   const passwordHash = typeof record.passwordHash === 'string' ? record.passwordHash : undefined;
+  const organizationSlug = typeof record.organizationSlug === 'string' ? record.organizationSlug.trim().toLowerCase() : undefined;
+  const organizationName = typeof record.organizationName === 'string' ? record.organizationName.trim() : undefined;
   if (!email || !fullName || (!password && !passwordHash)) return null;
-  return { email, fullName, role, password, passwordHash };
+  return { email, fullName, role, password, passwordHash, organizationSlug, organizationName };
 }
 
 function mapUser(row: Record<string, unknown>): AuthenticatedAppUser {
@@ -273,6 +346,9 @@ function mapUser(row: Record<string, unknown>): AuthenticatedAppUser {
     email: String(row.email || '').trim().toLowerCase(),
     fullName: String(row.full_name || row.fullName || '').trim() || 'Workspace user',
     role: normalizeAppUserRole(typeof row.role === 'string' ? row.role : 'viewer'),
+    organizationId: String(row.organization_id || row.organizationId || DEFAULT_ORGANIZATION_ID),
+    organizationSlug: String(row.organization_slug || row.organizationSlug || DEFAULT_ORGANIZATION_SLUG),
+    organizationName: String(row.organization_name || row.organizationName || DEFAULT_ORGANIZATION_NAME),
   };
 }
 

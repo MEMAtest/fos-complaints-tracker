@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { requireAuthenticatedUser } from '@/lib/auth/session';
+import { runWithOrganization } from '@/lib/auth/tenant-context';
 import { buildBoardPackData } from '@/lib/board-pack/repository';
 import { buildBoardPackPdf } from '@/lib/board-pack/build-board-pack-pdf';
 import { buildBoardPackPptx } from '@/lib/board-pack/build-board-pack-pptx';
@@ -16,8 +17,11 @@ export async function POST(request: NextRequest) {
   let generatedBy: string | null = null;
   const startedAt = Date.now();
   let actor: string | null = null;
+  let organizationId: string | null = null;
   try {
     const user = await requireAuthenticatedUser(request, 'manager');
+    organizationId = user.organizationId;
+    return await runWithOrganization(user.organizationId, async () => {
     generatedBy = user.fullName;
     actor = user.email;
     await rateLimitOrThrow(clientKeyFromRequest(request, `board-pack-generate:${user.email}`), 10, 600_000);
@@ -83,15 +87,17 @@ export async function POST(request: NextRequest) {
         'Content-Length': String(pdfBytes.length),
       },
     });
+    });
   } catch (error) {
-    if (body) {
-      await recordBoardPackRun({
-        format: body.format || 'pdf',
+    const failedBody = body as BoardPackRequest | null;
+    if (failedBody && organizationId) {
+      await runWithOrganization(organizationId, () => recordBoardPackRun({
+        format: failedBody.format || 'pdf',
         status: 'failed',
-        title: body.title || 'FOS Complaints Board Pack',
+        title: failedBody.title || 'FOS Complaints Board Pack',
         generatedBy,
-        requestPayload: body,
-      }).catch(() => undefined);
+        requestPayload: failedBody,
+      })).catch(() => undefined);
     }
     const status = 'status' in (error as object) ? Number((error as { status?: number }).status || 500) : 500;
     logRouteMetric({
@@ -100,7 +106,7 @@ export async function POST(request: NextRequest) {
       status,
       durationMs: Date.now() - startedAt,
       actor,
-      detail: { format: body?.format || 'pdf', error: error instanceof Error ? error.message : 'Failed to generate board pack.' },
+      detail: { format: failedBody?.format || 'pdf', error: error instanceof Error ? error.message : 'Failed to generate board pack.' },
     });
     if (error instanceof RateLimitError) {
       return Response.json({ success: false, error: error.message }, { status, headers: { 'Retry-After': String(error.retryAfterSeconds) } });

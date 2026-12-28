@@ -7,6 +7,9 @@ export interface AuthenticatedAppUser {
   email: string;
   fullName: string;
   role: AppUserRole;
+  organizationId: string;
+  organizationSlug: string;
+  organizationName: string;
 }
 
 export interface AuthSession {
@@ -22,4 +25,6 @@ export interface BootstrapAuthUser {
   role: AppUserRole;
   password?: string;
   passwordHash?: string;
+  organizationSlug?: string;
+  organizationName?: string;
 }
