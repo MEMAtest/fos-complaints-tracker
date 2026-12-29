@@ -35,7 +35,7 @@ export function MarketingHeader() {
         eventName="public_nav_clicked"
         eventProps={{ source: 'marketing_header', cta: event }}
         onClick={closeMenu}
-        className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${current ? 'bg-violet-100 text-violet-900' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'}`}
+        className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-semibold transition ${current ? 'bg-violet-100 text-violet-900' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'}`}
       >
         {label}
       </PublicTrackedLink>
@@ -57,15 +57,15 @@ export function MarketingHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[rgba(250,251,255,0.95)] backdrop-blur-xl">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 md:px-6 xl:px-8">
-        <PublicTrackedLink href="/" eventName="public_nav_clicked" eventProps={{ source: 'marketing_header', cta: 'brand_home' }} className="flex min-w-0 items-center">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6 xl:px-8">
+        <PublicTrackedLink href="/" eventName="public_nav_clicked" eventProps={{ source: 'marketing_header', cta: 'brand_home' }} className="flex shrink-0 items-center">
           <RegComplaintsWordmark tone="light" markWidth={36} subtitle="FOS Complaints Intelligence" />
         </PublicTrackedLink>
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">
           {links}
         </nav>
-        <div className="hidden shrink-0 lg:block">{platformLink}</div>
-        <details ref={menuRef} className="relative shrink-0 lg:hidden" onKeyDown={(event) => {
+        <div className="hidden shrink-0 xl:block">{platformLink}</div>
+        <details ref={menuRef} className="relative shrink-0 xl:hidden" onKeyDown={(event) => {
           if (event.key === 'Escape' && menuRef.current?.open) {
             closeMenu();
             menuRef.current?.querySelector('summary')?.focus();

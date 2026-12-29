@@ -2,17 +2,21 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
-  BarChart3,
+  Calendar,
   Check,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Database,
   Files,
+  FolderArchive,
   GitCompare,
   Pause,
   Play,
   Search,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import {
@@ -68,59 +72,78 @@ function SearchPreview({
         <span className="text-xs font-medium text-slate-700">Search firms, products, years or themes</span>
       </div>
       <div className="grid gap-2 sm:grid-cols-3">
-        {step.metrics.map((metric, index) => (
-          <button
-            key={metric.label}
-            type="button"
-            onClick={() =>
-              onInspect({
-                eyebrow: 'Published Corpus Signal',
-                title: `${metric.label}: ${metric.value}`,
-                summary: metric.helper,
-                href: step.href,
-                ctaLabel: step.actionLabel,
-              })
-            }
-            className={cn(
-              'rounded-xl border p-3 text-left transition hover:-translate-y-0.5 hover:border-[#0f1f4f]/30 hover:shadow-sm',
-              index === 0 ? 'border-[#0f1f4f]/20 bg-[#f1f5fc]' : 'border-slate-200 bg-white'
-            )}
-          >
-            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-500">{metric.label}</p>
-            <p className="mt-1 text-lg font-semibold tracking-tight text-[#08162f]">{metric.value}</p>
-            <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-slate-500">{metric.helper}</p>
-          </button>
-        ))}
+        {step.metrics.map((metric, index) => {
+          const MetricIcon = index === 0 ? Database : index === 1 ? Calendar : AlertTriangle;
+          const iconTone =
+            index === 0
+              ? 'bg-[#0f1f4f]/10 text-[#0f1f4f]'
+              : index === 1
+              ? 'bg-sky-100 text-sky-800'
+              : 'bg-amber-100 text-amber-800';
+          return (
+            <button
+              key={metric.label}
+              type="button"
+              onClick={() =>
+                onInspect({
+                  eyebrow: 'Published Corpus Signal',
+                  title: `${metric.label}: ${metric.value}`,
+                  summary: metric.helper,
+                  href: step.href,
+                  ctaLabel: step.actionLabel,
+                })
+              }
+              className={cn(
+                'flex flex-col justify-between rounded-xl border p-3 text-left transition hover:-translate-y-0.5 hover:border-[#0f1f4f]/30 hover:shadow-sm',
+                index === 0 ? 'border-[#0f1f4f]/20 bg-[#f1f5fc]' : 'border-slate-200 bg-white'
+              )}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-500">{metric.label}</p>
+                <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-lg', iconTone)}>
+                  <MetricIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+              <p className={cn('mt-1.5 font-semibold tracking-tight text-[#08162f]', index === 2 ? 'text-sm leading-snug' : 'text-lg')}>
+                {metric.value}
+              </p>
+              <p className="mt-1 text-[10px] leading-snug text-slate-500">{metric.helper}</p>
+            </button>
+          );
+        })}
       </div>
       <div className="rounded-xl border border-slate-200 bg-white p-2.5">
-        {step.previewRows.slice(0, 3).map((row, index) => (
-          <button
-            key={row.label}
-            type="button"
-            onClick={() =>
-              onInspect({
-                eyebrow: row.label,
-                title: row.value,
-                summary: 'Explore the underlying Financial Ombudsman decisions, firm breakdowns, and year-on-year upheld rates in the public Evidence Explorer.',
-                href: step.href,
-                ctaLabel: step.actionLabel,
-              })
-            }
-            className={cn(
-              'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-slate-50',
-              index > 0 && 'border-t border-slate-100'
-            )}
-          >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0f1f4f]/10 text-[#0f1f4f]">
-              <BarChart3 className="h-3.5 w-3.5" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[9px] uppercase tracking-[0.14em] text-slate-400">{row.label}</p>
-              <p className="truncate text-xs font-semibold text-slate-800">{row.value}</p>
-            </div>
-            <ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-400" />
-          </button>
-        ))}
+        {step.previewRows.slice(0, 3).map((row, index) => {
+          const RowIcon = index === 0 ? Search : index === 1 ? FolderArchive : TrendingUp;
+          return (
+            <button
+              key={row.label}
+              type="button"
+              onClick={() =>
+                onInspect({
+                  eyebrow: row.label,
+                  title: row.value,
+                  summary: 'Explore the underlying Financial Ombudsman decisions, firm breakdowns, and year-on-year upheld rates in the public Evidence Explorer.',
+                  href: step.href,
+                  ctaLabel: step.actionLabel,
+                })
+              }
+              className={cn(
+                'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-slate-50',
+                index > 0 && 'border-t border-slate-100'
+              )}
+            >
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0f1f4f]/10 text-[#0f1f4f]">
+                <RowIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[9px] uppercase tracking-[0.14em] text-slate-400">{row.label}</p>
+                <p className="truncate text-xs font-semibold text-slate-800">{row.value}</p>
+              </div>
+              <ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-400" />
+            </button>
+          );
+        })}
       </div>
     </div>
   );
