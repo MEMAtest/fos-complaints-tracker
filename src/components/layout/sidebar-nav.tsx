@@ -30,7 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/imports/complaints', label: 'Imports', icon: Upload, requiresAuth: true },
   { href: '/board-pack', label: 'Board Pack', icon: Briefcase, requiresAuth: true },
   { href: '/advisor', label: 'Complaint Advisor', icon: Lightbulb, requiresAuth: false },
-  { href: '/settings/team', label: 'Team & Plan', icon: Users, requiresAuth: true, minimumRole: 'admin' },
+  { href: '/settings/team', label: 'Team', icon: Users, requiresAuth: true, minimumRole: 'admin' },
   { href: '/settings/insights', label: 'Insight Controls', icon: SlidersHorizontal, requiresAuth: true, minimumRole: 'admin' },
 ];
 

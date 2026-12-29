@@ -1,22 +1,17 @@
 'use client';
 
-import { FormEvent, Suspense, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { Building2, Loader2, ShieldCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RegComplaintsLockup } from '@/components/brand/regcomplaints-brand';
 
-function RegisterFormInner() {
-  const searchParams = useSearchParams();
-  const initialPlan = searchParams.get('plan') === 'pro' ? 'pro' : 'operations';
-
+export default function RegisterPage() {
   const [organizationName, setOrganizationName] = useState('');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [plan, setPlan] = useState<'pro' | 'operations'>(initialPlan);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +23,7 @@ function RegisterFormInner() {
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ organizationName, fullName, email, password, plan }),
+        body: JSON.stringify({ organizationName, fullName, email, password }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -54,35 +49,12 @@ function RegisterFormInner() {
               Create your isolated workspace
             </CardTitle>
             <p className="mt-1 text-sm text-slate-600">
-              Launch a private, tenant-isolated UK complaints workspace for your firm in 30 seconds.
+              Set up a private, tenant-isolated UK complaints workspace for your firm.
             </p>
           </div>
         </CardHeader>
         <CardContent>
           <form className="space-y-3.5" onSubmit={handleSubmit}>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setPlan('pro')}
-                className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
-                  plan === 'pro' ? 'border-[#102a4e] bg-[#102a4e]/5 font-semibold text-[#102a4e]' : 'border-slate-200 text-slate-600'
-                }`}
-              >
-                <span className="block font-semibold">Intelligence Pro</span>
-                <span className="text-[11px] opacity-80">£149/mo · 3 seats</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPlan('operations')}
-                className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
-                  plan === 'operations' ? 'border-[#102a4e] bg-[#102a4e]/5 font-semibold text-[#102a4e]' : 'border-slate-200 text-slate-600'
-                }`}
-              >
-                <span className="block font-semibold">Operations</span>
-                <span className="text-[11px] opacity-80">£499/mo · 10 seats</span>
-              </button>
-            </div>
-
             <label className="block text-sm">
               <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Organisation name</span>
               <input
@@ -152,13 +124,5 @@ function RegisterFormInner() {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-export default function RegisterPage() {
-  return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-slate-500">Loading workspace setup...</div>}>
-      <RegisterFormInner />
-    </Suspense>
   );
 }

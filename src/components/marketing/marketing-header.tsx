@@ -14,7 +14,6 @@ const publicLinks = [
   { href: '/advisor', label: 'Advisor', event: 'advisor' },
   { href: '/cmc', label: 'CMCs & Claims', event: 'cmc_claims' },
   { href: '/articles', label: 'Journal', event: 'journal' },
-  { href: '/pricing', label: 'Pricing', event: 'pricing' },
 ];
 
 export function MarketingHeader() {
