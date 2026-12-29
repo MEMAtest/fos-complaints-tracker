@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { ArrowRight, ClipboardList, Files, Search, Workflow } from 'lucide-react';
 import { PublicTrackedLink } from '@/components/analytics/public-tracked-link';
 import { PrecedentInkRail, QuillLedgerSketch, useRevealOnce } from '@/components/brand/determination-quill-motion';
@@ -14,6 +15,7 @@ const surfaceIcons = [Search, Workflow, ClipboardList, Files] as const;
 
 export function PhaseGrid({ steps }: PhaseGridProps) {
   const { ref, visible } = useRevealOnce(0.18);
+  const [activePhase, setActivePhase] = useState(0);
 
   return (
     <section id="how-it-works" className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
@@ -28,20 +30,26 @@ export function PhaseGrid({ steps }: PhaseGridProps) {
       </div>
 
       <div ref={ref}>
-        <PrecedentInkRail visible={visible} />
+        <PrecedentInkRail visible={visible} activePhase={activePhase} onSelectPhase={setActivePhase} />
 
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => {
             const Icon = surfaceIcons[index % surfaceIcons.length];
             const dark = index === 0 || index === 3;
+            const isActive = activePhase === index;
             return (
               <article
                 key={step.key}
+                onMouseEnter={() => setActivePhase(index)}
+                onFocus={() => setActivePhase(index)}
                 style={{
-                  transitionDelay: visible ? `${index * 90}ms` : '0ms',
+                  transitionDelay: visible ? `${index * 60}ms` : '0ms',
                 }}
                 className={cn(
-                  'flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition-all duration-500 ease-out hover:-translate-y-0.5 hover:shadow-md',
+                  'flex flex-col justify-between rounded-2xl border p-5 transition-all duration-300 ease-out',
+                  isActive
+                    ? '-translate-y-1 shadow-lg ring-2 ring-[#e2b12f]/70'
+                    : 'shadow-sm hover:-translate-y-0.5 hover:shadow-md',
                   dark
                     ? 'border-[#102a4e] bg-[#0f1f4f] text-white'
                     : 'border-slate-200 bg-white text-slate-950'

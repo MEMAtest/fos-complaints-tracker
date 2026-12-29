@@ -371,10 +371,9 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
     switchToModal?: 'calculator' | 'readiness' | 'demo';
   } | null>(null);
 
-  // Calculator state
-  const [casesPerMonth, setCasesPerMonth] = useState(5);
-  const [feePerCase, setFeePerCase] = useState<260 | 80>(260);
-  const [monthlySub, setMonthlySub] = useState(299);
+  // Calculator state (pure FOS fee exposure modelling — no subscription fees)
+  const [casesPerMonth, setCasesPerMonth] = useState(10);
+  const [feePerCase, setFeePerCase] = useState<260 | 80 | 680>(260);
   const [allowanceExhausted, setAllowanceExhausted] = useState(true);
 
   // Readiness checklist state
@@ -416,12 +415,12 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
   );
 
   const calcResult = useMemo(() => {
-    const rawAnnual = casesPerMonth * feePerCase * 12;
+    const annualReferrals = casesPerMonth * 12;
+    const rawAnnual = annualReferrals * feePerCase;
     const grossSavings = allowanceExhausted ? rawAnnual : Math.max(0, rawAnnual - 2000);
-    const annualSub = Math.max(0, monthlySub) * 12;
-    const netSavings = grossSavings - annualSub;
-    return { grossSavings, netSavings, annualSub };
-  }, [casesPerMonth, feePerCase, monthlySub, allowanceExhausted]);
+    const monthlySavings = Math.round(grossSavings / 12);
+    return { annualReferrals, grossSavings, monthlySavings };
+  }, [casesPerMonth, feePerCase, allowanceExhausted]);
 
   const readinessScore = useMemo(() => {
     const done = READINESS_CHECKS.filter((c) => checkedIds[c.id]).length;
@@ -1034,45 +1033,47 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
             <input
               id="cmc-cases"
               type="range"
-              min={0}
-              max={50}
+              min={1}
+              max={100}
+              step={1}
               value={casesPerMonth}
               autoFocus
               onChange={(e) => setCasesPerMonth(Number(e.target.value))}
-              className="mt-2 w-full accent-[#0f1f4f]"
+              className="mt-2 w-full cursor-pointer accent-[#0f1f4f]"
             />
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {[5, 10, 25, 50].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setCasesPerMonth(preset)}
+                  className={cn(
+                    'rounded-full px-2.5 py-1 text-[11px] font-semibold transition',
+                    casesPerMonth === preset
+                      ? 'bg-[#0f1f4f] text-white'
+                      : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  )}
+                >
+                  {preset} / mo
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="cmc-fee-tier" className="block text-xs font-semibold text-slate-800">
-                Applicable FOS case fee
-              </label>
-              <select
-                id="cmc-fee-tier"
-                value={feePerCase}
-                onChange={(e) => setFeePerCase(Number(e.target.value) as 260 | 80)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-              >
-                <option value={260}>£260 — standard fee</option>
-                <option value={80}>£80 — qualifying reduced fee</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="cmc-sub" className="block text-xs font-semibold text-slate-800">
-                Illustrative monthly subscription (£)
-              </label>
-              <input
-                id="cmc-sub"
-                type="number"
-                min={0}
-                max={100000}
-                value={monthlySub}
-                onChange={(e) => setMonthlySub(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
+          <div>
+            <label htmlFor="cmc-fee-tier" className="block text-xs font-semibold text-slate-800">
+              Applicable 2026/27 FOS case fee
+            </label>
+            <select
+              id="cmc-fee-tier"
+              value={feePerCase}
+              onChange={(e) => setFeePerCase(Number(e.target.value) as 260 | 80 | 680)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            >
+              <option value={260}>£260 (CMC / representative standard non-upheld fee)</option>
+              <option value={80}>£80 (CMC / representative reduced upheld fee)</option>
+              <option value={680}>£680 (Respondent financial firm standard case fee)</option>
+            </select>
           </div>
 
           <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
@@ -1082,19 +1083,21 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
               onChange={(e) => setAllowanceExhausted(e.target.checked)}
               className="h-4 w-4 rounded accent-[#0f1f4f]"
             />
-            <span>Assume £2,000 annual FOS representative fee allowance is already exhausted</span>
+            <span>Assume £2,000 annual FOS free fee allowance is already exhausted</span>
           </label>
 
           <div className="rounded-2xl bg-[#08162f] p-4 text-white" aria-live="polite">
             <p className="text-[11px] uppercase tracking-[0.16em] text-[#f5daa3]">
-              Illustrative annual gross fee savings
+              Estimated annual FOS fee exposure avoided
             </p>
             <p className="mt-1 text-3xl font-bold tracking-tight text-white">
               {GBP.format(calcResult.grossSavings)}
             </p>
-            <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5 text-xs">
-              <span className="text-white/75">Illustrative annual net after subscription ({GBP.format(calcResult.annualSub)}/yr)</span>
-              <span className="font-bold text-[#e2b12f]">{GBP.format(calcResult.netSavings)}</span>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-2.5 text-xs">
+              <span className="text-white/75">
+                {calcResult.annualReferrals.toLocaleString('en-GB')} referrals/yr at {GBP.format(feePerCase)} per case
+              </span>
+              <span className="font-bold text-[#e2b12f]">{GBP.format(calcResult.monthlySavings)} / month</span>
             </div>
           </div>
 
@@ -1140,18 +1143,51 @@ export function CmcLandingClient({ workspaceHref }: { workspaceHref: string }) {
         </div>
 
         <div className="p-6">
-          <div className="mb-4 flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <div>
-              <p className="text-xs font-semibold text-[#08162f]">
-                Controls evidenced: {readinessScore.done} of {readinessScore.total}
-              </p>
-              <p className="text-[11px] text-slate-500">
-                Tick each control your team can actively evidence to an FCA supervisor or FOS adjudicator.
-              </p>
+          <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-semibold text-[#08162f]">
+                    Controls evidenced: {readinessScore.done} of {readinessScore.total}
+                  </p>
+                  <span
+                    className={cn(
+                      'rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]',
+                      readinessScore.pct >= 72
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : readinessScore.pct >= 43
+                        ? 'bg-amber-100 text-amber-900'
+                        : 'bg-rose-100 text-rose-800'
+                    )}
+                  >
+                    {readinessScore.pct >= 72
+                      ? 'Audit-ready posture'
+                      : readinessScore.pct >= 43
+                      ? 'Partial controls: gaps to close'
+                      : 'High supervisory risk'}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-slate-600">
+                  {readinessScore.pct >= 72
+                    ? 'Strong baseline. Keep stage-aging MI and pre-referral FOS precedent checks logged for supervisory review.'
+                    : readinessScore.pct >= 43
+                    ? 'Tick any remaining controls you can evidence; prioritise unticked TPA oversight and CMCOB 2.1 merit checks.'
+                    : 'Tick each control your team can actively evidence to an FCA supervisor or FOS adjudicator to see priority gaps.'}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full bg-[#0f1f4f] px-3 py-1 text-sm font-bold text-[#f5daa3]">
+                {readinessScore.pct}%
+              </span>
             </div>
-            <span className="shrink-0 rounded-full bg-[#0f1f4f] px-3 py-1 text-sm font-bold text-[#f5daa3]">
-              {readinessScore.pct}%
-            </span>
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className={cn(
+                  'h-full rounded-full transition-all duration-300',
+                  readinessScore.pct >= 72 ? 'bg-emerald-600' : readinessScore.pct >= 43 ? 'bg-amber-500' : 'bg-rose-500'
+                )}
+                style={{ width: `${Math.max(4, readinessScore.pct)}%` }}
+              />
+            </div>
           </div>
 
           <div className="max-h-[46vh] space-y-2 overflow-y-auto pr-1">

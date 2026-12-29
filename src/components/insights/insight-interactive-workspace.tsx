@@ -170,7 +170,7 @@ export function InsightInteractiveWorkspace({ page }: { page: InsightPageData })
                 Annual Decision Volume &amp; Upheld Rate Trajectory
               </h2>
               <p className="text-xs text-slate-500">
-                Published decisions (navy bars) and upheld rate % (gold line) across {formatNumber(totalTracked)} rulings.
+                Multi-year context: published decisions (navy bars) and upheld rate % (gold line) across {formatNumber(totalTracked)} rulings so you can benchmark this view against prior years.
               </p>
             </div>
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">

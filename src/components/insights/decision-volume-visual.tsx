@@ -25,10 +25,17 @@ export function DecisionVolumeChart({ items, latestDecisionDate }: { items: Insi
     <section aria-labelledby="decision-volume-heading" className="rounded-[1.8rem] border border-slate-200 bg-white p-5 shadow-sm md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-800">Published FOS decisions</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-800">Published FOS decisions ({years.length} years)</p>
           <h2 id="decision-volume-heading" className="mt-1 text-lg font-semibold tracking-tight text-slate-950">Decision volume by year</h2>
+          <p className="mt-0.5 text-xs text-slate-500">Click any bar to preview that year&apos;s rulings and uphold rate, then open the full breakdown.</p>
         </div>
-        {selected ? <p className="text-right text-sm text-slate-600"><strong className="text-slate-950">{selected.title}</strong><br />{formatNumber(selected.totalCases)} decisions</p> : null}
+        {selected ? (
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-right text-xs text-slate-600">
+            <strong className="text-sm text-slate-950">{selected.title}</strong>
+            <p className="font-medium text-slate-800">{formatNumber(selected.totalCases)} decisions</p>
+            {selected.upheldRate != null ? <p className="text-[11px] text-amber-800">{formatPercent(selected.upheldRate)} upheld</p> : null}
+          </div>
+        ) : null}
       </div>
 
       {years.length ? <>

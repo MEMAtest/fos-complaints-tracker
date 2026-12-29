@@ -46,6 +46,24 @@ export function InsightDetailView({ page }: { page: InsightPageData }) {
               {page.hero.title}
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 md:text-[15px]">{page.hero.dek}</p>
+            {page.metrics.length >= 2 && (
+              <div className="mt-3.5 rounded-xl border border-[#0f1f4f]/12 bg-white/85 px-3.5 py-2.5 text-xs leading-5 text-slate-700 shadow-sm">
+                <span className="font-semibold text-[#08162f]">At a glance: </span>
+                This view tracks <strong>{page.metrics[0].value}</strong> published Financial Ombudsman decisions with a{' '}
+                <strong>{page.metrics[1].value}</strong> upheld rate
+                {page.metrics[2] ? (
+                  <>
+                    , led by <strong>{page.metrics[2].value}</strong>
+                  </>
+                ) : null}
+                {page.metrics[3] ? (
+                  <>
+                    {' '}and highest firm volume at <strong>{page.metrics[3].value}</strong>
+                  </>
+                ) : null}
+                . Use the tabs below to inspect multi-year trends, read individual rulings, or compare firms.
+              </div>
+            )}
             <p className="mt-3 text-xs text-slate-500">
               Source: published Financial Ombudsman Service decisions.
               {page.lastUpdated ? ` Latest decision in this view: ${formatDate(page.lastUpdated)}.` : ''}

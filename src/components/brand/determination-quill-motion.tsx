@@ -174,38 +174,81 @@ export function QuillLedgerSketch({ className }: { className?: string }) {
 }
 
 /**
- * Scroll-drawn golden ink precedent thread connecting Phase 1 -> 2 -> 3 -> 4
- * across the top of the workflow grid.
+ * Interactive golden ink precedent rail connecting Phase 1 -> 2 -> 3 -> 4
+ * across the top of the workflow grid. Smoothly animates to the hovered or
+ * active phase card with a glowing determination node.
  */
-export function PrecedentInkRail({ visible }: { visible: boolean }) {
+export function PrecedentInkRail({
+  visible,
+  activePhase = 0,
+  onSelectPhase,
+}: {
+  visible: boolean;
+  activePhase?: number;
+  onSelectPhase?: (index: number) => void;
+}) {
+  const safePhase = Math.max(0, Math.min(3, activePhase));
+  const nodePercents = [12.5, 37.5, 62.5, 87.5];
+  const fillPercent = nodePercents[safePhase];
+
   return (
-    <div className="mb-3 hidden items-center px-1 lg:flex" aria-hidden="true">
-      <svg width="100%" height="14" viewBox="0 0 1200 14" preserveAspectRatio="none" fill="none">
-        <line x1="12" y1="7" x2="1188" y2="7" stroke="rgba(15, 31, 79, 0.10)" strokeWidth="2" strokeLinecap="round" />
-        <line
-          x1="12"
-          y1="7"
-          x2="1188"
-          y2="7"
-          stroke={BRAND.gold}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          className={visible ? 'rc-rail-draw' : 'rc-rail-hidden'}
+    <div className="mb-4 hidden px-1 lg:block" aria-label="Workflow phase progress">
+      <div className="relative h-8 w-full">
+        {/* Base subtle track */}
+        <div
+          className="absolute top-1/2 left-[12.5%] right-[12.5%] h-[2.5px] -translate-y-1/2 rounded-full bg-[#0f1f4f]/10"
+          aria-hidden="true"
         />
-        {[12, 404, 796, 1188].map((cx, i) => (
-          <circle
-            key={cx}
-            cx={cx}
-            cy="7"
-            r="4.5"
-            fill={i === 0 || i === 3 ? BRAND.navy : BRAND.gold}
-            stroke="#ffffff"
-            strokeWidth="2"
-            className={visible ? 'rc-rail-node' : 'opacity-0'}
-            style={{ animationDelay: `${i * 220}ms` }}
-          />
-        ))}
-      </svg>
+        {/* Animated gold progress bar */}
+        <div
+          aria-hidden="true"
+          className="absolute top-1/2 left-[12.5%] h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-[#c9971a] via-[#e2b12f] to-[#0f1f4f] transition-all duration-500 ease-out"
+          style={{
+            width: visible ? `calc(${fillPercent - 12.5}%)` : '0%',
+          }}
+        />
+        {/* 4 Interactive Phase Nodes */}
+        {nodePercents.map((pct, i) => {
+          const isReached = i <= safePhase;
+          const isCurrent = i === safePhase;
+          return (
+            <button
+              key={pct}
+              type="button"
+              onMouseEnter={() => onSelectPhase?.(i)}
+              onFocus={() => onSelectPhase?.(i)}
+              onClick={() => onSelectPhase?.(i)}
+              aria-label={`Highlight Phase ${i + 1}`}
+              aria-current={isCurrent ? 'step' : undefined}
+              style={{ left: `${pct}%` }}
+              className="group absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center focus:outline-none"
+            >
+              <span
+                className={`flex items-center justify-center rounded-full border-2 border-white shadow-sm transition-all duration-300 ${
+                  isCurrent
+                    ? 'h-5 w-5 scale-110 bg-[#0f1f4f] ring-4 ring-[#e2b12f]/35'
+                    : isReached
+                    ? 'h-3.5 w-3.5 bg-[#e2b12f]'
+                    : 'h-3 w-3 bg-slate-300 group-hover:bg-[#e2b12f]/70'
+                }`}
+              >
+                {isCurrent ? (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#f5daa3]" />
+                ) : null}
+              </span>
+              <span
+                className={`pointer-events-none absolute -top-5 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${
+                  isCurrent
+                    ? 'translate-y-0 bg-[#0f1f4f] text-[#f5daa3] opacity-100 shadow-sm'
+                    : 'translate-y-1 bg-transparent text-slate-400 opacity-0 group-hover:opacity-100'
+                }`}
+              >
+                Phase {i + 1}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
