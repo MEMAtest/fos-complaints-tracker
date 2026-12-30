@@ -1,4 +1,5 @@
 import { AlertCircle, BarChart3, Building2, ShieldCheck } from 'lucide-react';
+import { computeSmoothedUpheldRate, computeWilsonInterval } from '@/lib/fos/estimator-stats';
 import { cn } from '@/lib/utils';
 
 function formatRiskLabel(level: string) {
@@ -24,12 +25,15 @@ export function CheckResultsSummary({
   overlayScope?: 'product_root_cause' | 'product_only';
   broadenedFirm: boolean;
 }) {
+  const wilson = computeWilsonInterval(upheldRate, sampleSize);
+  const smoothed = computeSmoothedUpheldRate(upheldRate, sampleSize, overallUpheldRate);
+
   const cards = [
     {
       key: 'upheld',
-      label: 'Estimated upheld rate',
-      value: `${upheldRate.toFixed(1)}%`,
-      helper: 'Comparable published decisions in the selected context.',
+      label: 'Historical FOS uphold rate',
+      value: `${smoothed.toFixed(1)}%`,
+      helper: `95% CI: ${wilson.lower.toFixed(1)}%–${wilson.upper.toFixed(1)}% (raw: ${upheldRate.toFixed(1)}%).`,
       icon: BarChart3,
       tone: 'blue',
     },

@@ -26,18 +26,21 @@ import {
 } from './repo-helpers';
 import { canonicalProductOptions } from './taxonomy';
 
+const MIN_ADVISOR_BRIEF_SAMPLE = 15;
+
 export async function getAdvisorOptions(): Promise<{ products: string[]; rootCauses: string[] }> {
   ensureDatabaseConfigured();
 
   try {
-    // The production serverless pool is intentionally small. Run these compact
-    // taxonomy reads sequentially so a cold request can reuse one connection
-    // instead of making the second query wait for a pool slot.
+    // Only expose statistically meaningful products & root causes (n >= 15) so
+    // single-case scraper artefacts and typos never leak into the Estimator UI.
     const productRows = await DatabaseClient.query<{ product: string }>(
-      `SELECT DISTINCT product FROM fos_advisor_briefs WHERE total_cases > 0 ORDER BY product`
+      `SELECT DISTINCT product FROM fos_advisor_briefs WHERE root_cause IS NULL AND total_cases >= $1 ORDER BY product`,
+      [MIN_ADVISOR_BRIEF_SAMPLE]
     );
     const rootCauseRows = await DatabaseClient.query<{ root_cause: string }>(
-      `SELECT DISTINCT root_cause FROM fos_advisor_briefs WHERE root_cause IS NOT NULL AND total_cases > 0 ORDER BY root_cause`
+      `SELECT DISTINCT root_cause FROM fos_advisor_briefs WHERE root_cause IS NOT NULL AND total_cases >= $1 ORDER BY root_cause`,
+      [MIN_ADVISOR_BRIEF_SAMPLE]
     );
 
     return {
@@ -61,7 +64,9 @@ export async function getAdvisorBrief(query: FOSAdvisorQuery): Promise<FOSAdviso
       [query.product, query.rootCause]
     );
 
-    if (!row && query.rootCause) {
+    // Guardrail: never return a thin root-cause slice (n < 15) that could show
+    // misleading 100% or 0% outcomes; broaden to the full product baseline.
+    if ((!row || toInt(row.total_cases) < MIN_ADVISOR_BRIEF_SAMPLE) && query.rootCause) {
       row = await DatabaseClient.queryOne<Record<string, unknown>>(
         `SELECT * FROM fos_advisor_briefs WHERE product = $1 AND root_cause IS NULL`,
         [query.product]

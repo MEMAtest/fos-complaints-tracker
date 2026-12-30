@@ -10,6 +10,7 @@ import { PublicIllustration } from '@/components/illustrations/public-illustrati
 import { PublicTrackedLink } from '@/components/analytics/public-tracked-link';
 import { CheckExampleChip, CheckExampleChips } from '@/components/check/check-example-chips';
 import { CheckExplainerGrid } from '@/components/check/check-explainer-grid';
+import { CheckMethodologyPanel } from '@/components/check/check-methodology-panel';
 import { CheckResultsSummary } from '@/components/check/check-results-summary';
 import { ConfidenceBadge } from '@/components/check/confidence-badge';
 import { FirmComparisonBar } from '@/components/check/firm-comparison-bar';
@@ -431,6 +432,14 @@ export function CheckEstimatorPage({ status, liveStats }: CheckEstimatorPageProp
             firmRate={firmOverlay?.upheldRate ?? null}
             overlayScope={firmOverlay?.sourceScope}
             broadenedFirm={broadenedFirm}
+          />
+
+          <CheckMethodologyPanel
+            rawRate={risk.upheldRate}
+            sampleSize={risk.sampleSize}
+            overallUpheldRate={risk.overallUpheldRate}
+            yearTrend={risk.yearTrend}
+            dataThrough={brief.dataThrough}
           />
 
           <section className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr]">
